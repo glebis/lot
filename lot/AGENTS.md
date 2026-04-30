@@ -30,6 +30,10 @@ Personal OS plugin for teams. Composes existing skills into goal tracking, check
 - `lot decide` — Context-aware decision support. Checks energy, time, sleep, decision load before you decide.
 - `lot decide journal` — List past decisions with outcomes and confidence levels.
 - `lot decide review` — Review decisions due for 6-month follow-up.
+- `lot reason` — Structured reasoning with memory. Steelman, decision mode, Socratic, TLDR — grounded in your history.
+- `lot reason steelman {idea}` — Strongest case for AND against, using your context.
+- `lot reason decision {question}` — Tradeoff table + the call.
+- `lot reason challenge {assumption}` — Socratic questioning, max 5 exchanges.
 - `lot track` — Track anything with natural language: habits, media, substances, symptoms, metrics.
 - `lot track {item} {value}` — Quick log (e.g., `lot track exercise 30min`, `lot track coffee`).
 - `lot track add {name}` — Add a new item to the tracking registry.
