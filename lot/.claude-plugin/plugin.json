@@ -1,0 +1,9 @@
+{
+  "name": "lot",
+  "version": "0.1.0",
+  "description": "A plumb line for what matters. Agent-centric personal OS plugin for teams.",
+  "author": {
+    "name": "Gleb Kalinin",
+    "url": "https://github.com/glebis"
+  }
+}

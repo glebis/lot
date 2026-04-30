@@ -1,0 +1,14 @@
+{
+  "name": "lot-marketplace",
+  "owner": {
+    "name": "Gleb Kalinin",
+    "url": "https://github.com/glebis"
+  },
+  "plugins": [
+    {
+      "name": "lot",
+      "source": "./lot",
+      "description": "A plumb line for what matters. Agent-centric personal OS plugin for teams."
+    }
+  ]
+}
