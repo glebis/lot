@@ -19,6 +19,18 @@ Personal OS plugin for teams. Composes existing skills into goal tracking, check
 - `lot goals review` — Weekly review with alignment and drift check.
 - `lot goals drift` — Lightweight drift check: declared priorities vs. actual activity.
 - `lot advise` — Review usage patterns, score workflows, suggest what to automate/simplify/drop. Tracks last run, nudges when due.
+- `lot doctor` — Check skill dependencies, data integrity, config validity. Shows what's installed and what's missing.
+
+## CLI Tools
+
+Lot includes Python CLI scripts in `scripts/` for headless/scheduled operations. All follow `/agent-cli` patterns (--json for NDJSON output).
+
+| Script | Purpose | Usage |
+|--------|---------|-------|
+| `lot_collect.py` | Headless inbox collection from Linear + daily TODOs | `python3 scripts/lot_collect.py --json --data-dir ~/lot-data` |
+| `lot_doctor.py` | System diagnostic — checks skills, data, config | `python3 scripts/lot_doctor.py --json --data-dir ~/lot-data` |
+
+These scripts have no external dependencies beyond Python 3.10+ stdlib.
 
 ## Data Location
 
