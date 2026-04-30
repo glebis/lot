@@ -18,6 +18,7 @@ Personal OS plugin for teams. Composes existing skills into goal tracking, check
 - `lot goals update [goal-id]` — Update a goal's progress.
 - `lot goals review` — Weekly review with alignment and drift check.
 - `lot goals drift` — Lightweight drift check: declared priorities vs. actual activity.
+- `lot advise` — Review usage patterns, score workflows, suggest what to automate/simplify/drop. Tracks last run, nudges when due.
 
 ## Data Location
 
