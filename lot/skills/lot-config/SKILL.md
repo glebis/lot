@@ -21,6 +21,7 @@ View or edit `lot-data/config.md`. All Lot skills read this file to adapt behavi
 - User runs `/lot config tone coaching` — direct field update
 - User runs `/lot config reset` — restore defaults
 - Called inline by `lot-onboard` when no config exists
+- Detected by `lot-onboard` when the target folder already has `lot-data/config.md` (reconfiguration, not fresh setup)
 
 ## Settings
 
@@ -199,6 +200,9 @@ Write without prompting. Validation errors use `die()`.
 ---
 id: config
 type: config
+lot_root: "~/lot"
+vault_path: null
+connected_sources: []
 tone: direct
 depth: standard
 framework: act
@@ -215,6 +219,8 @@ updated: '[[20260430]]'
 
 - 2026-04-30: initial config (onboard)
 ```
+
+`lot_root` is the absolute path to the folder containing `lot-data/`. Set during onboarding Step 4. All Lot skills resolve paths relative to this root.
 
 Changelog is append-only. Every change adds a line with date and what changed. This feeds the self-learning loop — if the user keeps changing tone, Lot notices.
 

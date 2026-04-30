@@ -47,6 +47,14 @@ Start a new Claude Code session and run:
 | `/lot goals update` | Update goal progress |
 | `/lot goals review` | Weekly review with drift check |
 | `/lot goals drift` | Lightweight drift detection |
+| `/lot daily` | Generate today's daily note from template |
+| `/lot daily setup` | Configure daily note sections and format |
+| `/lot heartbeat` | Show scheduled routines and their status |
+| `/lot heartbeat setup` | Configure recurring operations |
+| `/lot advise` | Review usage, suggest what to automate/simplify/drop |
+| `/lot audit` | Vault structure and health audit |
+| `/lot audit quick` | Fast health check |
+| `/lot doctor` | Check skill dependencies and data integrity |
 
 ## Data
 

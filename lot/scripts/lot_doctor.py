@@ -72,6 +72,8 @@ def check_directories(data_dir: Path) -> list:
         ("inbox/processed", data_dir / "inbox" / "processed"),
         ("inbox/eval", data_dir / "inbox" / "eval"),
         ("sessions", data_dir / "sessions"),
+        ("advise", data_dir / "advise"),
+        ("logs", data_dir / "logs"),
     ]
     for name, path in required_dirs:
         exists = path.exists()

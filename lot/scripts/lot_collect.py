@@ -12,6 +12,7 @@ Output (default): human-readable summary.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -192,13 +193,24 @@ def collect_linear(inbox_dir: Path, known_ids: set, now: datetime) -> list:
     return items
 
 
+def resolve_vault_path(data_dir: Path) -> Path:
+    config_path = data_dir / "config.md"
+    if config_path.exists():
+        for line in config_path.read_text().splitlines():
+            if line.startswith("vault_path:"):
+                val = line.split(":", 1)[1].strip().strip('"').strip("'")
+                if val and val != "null":
+                    return Path(val).expanduser().resolve()
+    return data_dir.parent
+
+
 def collect_daily_todos(inbox_dir: Path, known_ids: set, now: datetime, data_dir: Path) -> list:
     date_str = now.strftime("%Y%m%d")
-    daily_dir = data_dir.parent  # lot-data is inside the vault, daily notes are siblings
+    vault_dir = resolve_vault_path(data_dir)
 
     candidates = [
-        daily_dir / "Daily" / f"{date_str}.md",
-        daily_dir / f"Daily/{date_str}.md",
+        vault_dir / "Daily" / f"{date_str}.md",
+        data_dir.parent / "Daily" / f"{date_str}.md",
     ]
 
     daily_file = None
@@ -220,7 +232,7 @@ def collect_daily_todos(inbox_dir: Path, known_ids: set, now: datetime, data_dir
                 todo_text = stripped[6:].strip()
                 if not todo_text:
                     continue
-                sid = f"daily-todo:{date_str}:{i}"
+                sid = f"daily-todo:{date_str}:{hashlib.md5(todo_text.encode()).hexdigest()[:8]}"
                 if sid in known_ids:
                     continue
                 urgency = infer_urgency(todo_text)
@@ -264,7 +276,7 @@ def main():
     (inbox_dir / "processed").mkdir(exist_ok=True)
 
     sources = [s.strip() for s in args.sources.split(",")]
-    now = datetime.now()
+    now = datetime.now(timezone.utc)
 
     json_log("ready", sources=sources, data_dir=str(data_dir)) if is_json() else None
 

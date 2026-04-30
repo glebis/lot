@@ -114,7 +114,9 @@ claude schedule create \
 **Local cron:**
 ```bash
 # Example: morning collect at 08:00
-(crontab -l 2>/dev/null; echo "0 8 * * * cd ~/Brains/brain && python3 ~/ai_projects/lot/lot/scripts/lot_collect.py --json --data-dir ~/Brains/brain/lot-data >> ~/lot-data/logs/collect.log 2>&1") | crontab -
+# Read vault_path from config.md and plugin_path from the skill's install location.
+# Replace {vault_path}, {plugin_path}, and {lot_data_path} with actual resolved values.
+(crontab -l 2>/dev/null; echo "0 8 * * * cd {vault_path} && python3 {plugin_path}/scripts/lot_collect.py --json --data-dir {lot_data_path} >> {lot_data_path}/logs/collect.log 2>&1") | crontab -
 ```
 
 ### Step 5: Write heartbeat registry

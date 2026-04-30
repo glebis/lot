@@ -13,6 +13,10 @@ auto_archive_rules: []
 priority_senders: []
 collect_sources: [email, linear, daily-todo]
 eval_threshold: 20
+vault_path: null
+last_advise: null
+last_advise_nudge: null
+advise_nudge_dismissed: false
 schema_version: 1
 created: '[[{{date}}]]'
 updated: '[[{{date}}]]'

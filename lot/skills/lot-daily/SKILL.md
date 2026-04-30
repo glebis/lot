@@ -145,22 +145,16 @@ Blocker:
 
 ## Goals
 
-{{#each active_goals}}
-- {{title}}: {{current}}/{{target}} {{unit}}
-{{/each}}
+{goals_list}
 
 ## Inbox
 
-{{inbox_count}} pending items
-{{#each top_inbox}}
-- {{urgency_marker}} {{subject}} (from: {{source}})
-{{/each}}
+{inbox_count} pending items
+{top_inbox_list}
 
 ## Calendar
 
-{{#each today_events}}
-- {{time}} {{title}}
-{{/each}}
+{today_events_list}
 
 ## Notes
 
@@ -196,11 +190,11 @@ Read `lot-data/daily-template.md`. For each placeholder:
 |------------|--------|-------------|
 | `{{date}}` | `date` command | YYYY-MM-DD |
 | `{{current_focus}}` | `profile.md` | `current_focus` field |
-| `{{active_goals}}` | `shared/goals/*.md` | Read all active goals, format as list |
-| `{{inbox_count}}` | `inbox/*.md` | Count pending files |
-| `{{top_inbox}}` | `inbox/*.md` | Top 3 by urgency |
-| `{{today_events}}` | calendar-sync or icalBuddy | Today's calendar events |
-| `{{hrv}}`, `{{sleep_hours}}` | Health MCP | Latest vitals |
+| `{goals_list}` | `shared/goals/*.md` | Read all active goals, format as bullet list: `- title: current/target unit` |
+| `{inbox_count}` | `inbox/*.md` | Count pending files |
+| `{top_inbox_list}` | `inbox/*.md` | Top 3 by urgency, format as bullet list |
+| `{today_events_list}` | calendar-sync or icalBuddy | Today's events, format as bullet list: `- HH:MM title` |
+| `{hrv}`, `{sleep_hours}` | Health MCP | Latest vitals, single values |
 | Habit checkboxes | `habits-registry.md` | Generate one checkbox per active habit |
 
 ### Step 4: Write the note

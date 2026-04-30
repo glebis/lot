@@ -2,6 +2,7 @@
 id: profile
 type: profile
 owner: ""
+language: null
 current_focus: null
 blocker: null
 anti_goals: null

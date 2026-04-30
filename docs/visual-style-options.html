@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lot Visual Style Options</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: oklch(96% 0.012 82);
+      --ink: oklch(20% 0.018 80);
+      --muted: oklch(45% 0.026 80);
+      --rule: oklch(78% 0.025 82);
+      --shadow: 0 24px 80px oklch(28% 0.02 80 / 0.14);
+      --mono: "SF Mono", "Roboto Mono", ui-monospace, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: Charter, "Iowan Old Style", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 28% 12%, oklch(88% 0.055 45 / 0.18), transparent 28rem),
+        radial-gradient(circle at 84% 18%, oklch(82% 0.06 225 / 0.12), transparent 24rem),
+        var(--page);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.42;
+      mix-blend-mode: multiply;
+      background-image:
+        radial-gradient(oklch(32% 0.02 80 / 0.08) 0.65px, transparent 0.65px),
+        radial-gradient(oklch(95% 0.01 80 / 0.35) 0.8px, transparent 0.8px);
+      background-position: 0 0, 3px 4px;
+      background-size: 7px 7px, 11px 11px;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(1160px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0 72px;
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+      gap: 40px;
+      align-items: end;
+      margin-bottom: 38px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 760px;
+      font-family: var(--serif);
+      font-size: clamp(44px, 8vw, 96px);
+      line-height: 0.9;
+      font-weight: 650;
+      letter-spacing: 0;
+    }
+
+    .intro-copy {
+      max-width: 62ch;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .meta {
+      display: grid;
+      gap: 8px;
+      padding-bottom: 8px;
+      font-family: var(--mono);
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .meta strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .option {
+      --paper: oklch(96% 0.012 82);
+      --panel: oklch(93% 0.018 82);
+      --ink-local: oklch(20% 0.02 80);
+      --soft: oklch(64% 0.025 80);
+      --line: oklch(75% 0.028 80);
+      --accent-a: oklch(58% 0.14 38);
+      --accent-b: oklch(55% 0.08 225);
+      --accent-c: oklch(58% 0.09 150);
+      margin-top: 28px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink-local);
+      background:
+        linear-gradient(90deg, transparent 0 95%, oklch(20% 0.02 80 / 0.035) 95% 95.5%, transparent 95.5%),
+        radial-gradient(circle at 80% 12%, var(--accent-b), transparent 20rem),
+        var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .option-inner {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.5fr);
+      min-height: 560px;
+    }
+
+    .brief {
+      display: grid;
+      align-content: space-between;
+      gap: 36px;
+      padding: 32px;
+      border-right: 1px solid var(--line);
+      background:
+        repeating-linear-gradient(0deg, transparent 0 31px, oklch(25% 0.02 80 / 0.045) 31px 32px),
+        linear-gradient(180deg, oklch(100% 0 0 / 0.18), transparent);
+    }
+
+    .label {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      min-height: 26px;
+      padding: 4px 8px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: var(--accent-a);
+      background: oklch(99% 0.006 80 / 0.5);
+    }
+
+    .brief h2 {
+      margin-top: 18px;
+      font-family: var(--serif);
+      font-size: clamp(32px, 4vw, 54px);
+      line-height: 0.96;
+      letter-spacing: 0;
+      font-weight: 680;
+    }
+
+    .brief p {
+      max-width: 39ch;
+      margin-top: 16px;
+      color: var(--soft);
+      font-size: 15px;
+    }
+
+    .use-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--soft);
+    }
+
+    .use-list li {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+      align-items: baseline;
+    }
+
+    .use-list span {
+      color: var(--accent-a);
+      font-weight: 700;
+    }
+
+    .showcase {
+      position: relative;
+      display: grid;
+      gap: 24px;
+      padding: 32px;
+      background:
+        radial-gradient(var(--accent-a) 0.7px, transparent 0.7px),
+        radial-gradient(oklch(24% 0.02 80 / 0.06) 0.8px, transparent 0.8px);
+      background-size: 10px 10px, 14px 14px;
+      background-position: 1px 2px, 4px 5px;
+    }
+
+    .showcase > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .swatch {
+      min-height: 82px;
+      display: grid;
+      align-content: end;
+      padding: 10px;
+      border: 1px solid oklch(20% 0.02 80 / 0.18);
+      border-radius: 5px;
+      color: oklch(18% 0.018 80);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      box-shadow: inset 0 0 0 999px oklch(100% 0 0 / 0.08);
+    }
+
+    .sample-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(220px, 0.9fr);
+      gap: 18px;
+    }
+
+    .terminal,
+    .artifact,
+    .report {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: oklch(98% 0.006 80 / 0.82);
+      box-shadow: 0 16px 40px oklch(22% 0.02 80 / 0.08);
+    }
+
+    .terminal {
+      padding: 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .terminal .accent {
+      color: var(--accent-a);
+      font-weight: 800;
+    }
+
+    .terminal .quiet {
+      color: var(--soft);
+    }
+
+    .artifact {
+      padding: 20px;
+    }
+
+    .artifact h3 {
+      font-size: 12px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      color: var(--accent-a);
+      letter-spacing: 0;
+    }
+
+    .artifact-title {
+      margin-top: 18px;
+      font-family: var(--serif);
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 680;
+    }
+
+    .artifact p {
+      margin-top: 12px;
+      color: var(--soft);
+      font-size: 14px;
+    }
+
+    .measure {
+      position: relative;
+      height: 160px;
+      margin-top: 22px;
+      border-block: 1px solid var(--line);
+      background:
+        repeating-linear-gradient(90deg, transparent 0 23px, oklch(22% 0.02 80 / 0.12) 23px 24px),
+        linear-gradient(180deg, transparent, oklch(100% 0 0 / 0.32));
+    }
+
+    .plumb {
+      position: absolute;
+      left: 48%;
+      top: 0;
+      bottom: 18px;
+      width: 1px;
+      background: var(--accent-a);
+    }
+
+    .plumb::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -13px;
+      width: 22px;
+      height: 22px;
+      transform: translateX(-50%) rotate(45deg);
+      border: 1px solid var(--accent-a);
+      background: var(--paper);
+    }
+
+    .drift {
+      position: absolute;
+      left: 54%;
+      top: 36px;
+      width: 72px;
+      height: 72px;
+      border: 1px dashed var(--accent-b);
+      border-radius: 50%;
+    }
+
+    .report {
+      padding: 18px;
+    }
+
+    .report-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .report-row:last-child {
+      border-bottom: 0;
+    }
+
+    .report-row strong {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent-a);
+      text-transform: uppercase;
+    }
+
+    .report-row span {
+      color: var(--soft);
+    }
+
+    .stamp {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 6px 9px;
+      transform: rotate(-2deg);
+      border: 2px solid var(--accent-a);
+      color: var(--accent-a);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .field {
+      --paper: oklch(96% 0.018 88);
+      --panel: oklch(93% 0.021 88);
+      --ink-local: oklch(20% 0.018 80);
+      --soft: oklch(47% 0.035 78);
+      --line: oklch(76% 0.033 82);
+      --accent-a: oklch(55% 0.15 34);
+      --accent-b: oklch(58% 0.075 225);
+      --accent-c: oklch(58% 0.08 142);
+    }
+
+    .return-center {
+      --paper: oklch(95% 0.014 92);
+      --panel: oklch(91% 0.018 92);
+      --ink-local: oklch(18% 0.02 92);
+      --soft: oklch(43% 0.024 92);
+      --line: oklch(72% 0.03 92);
+      --accent-a: oklch(54% 0.16 31);
+      --accent-b: oklch(62% 0.09 188);
+      --accent-c: oklch(52% 0.08 148);
+    }
+
+    .return-center {
+      background:
+        linear-gradient(101deg, transparent 0 58%, oklch(99% 0.006 90 / 0.42) 58.2% 78%, transparent 78.2%),
+        linear-gradient(74deg, transparent 0 11%, oklch(83% 0.025 90 / 0.28) 11.2% 11.7%, transparent 12%),
+        radial-gradient(circle at 80% 12%, var(--accent-b), transparent 20rem),
+        var(--paper);
+    }
+
+    .return-center .brief,
+    .return-center .showcase {
+      overflow: hidden;
+    }
+
+    .return-center .brief::before,
+    .return-center .showcase::before,
+    .return-center .showcase::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+
+    .return-center .brief::before {
+      inset: 18px 20px auto auto;
+      width: 72%;
+      height: 58%;
+      transform: rotate(-2deg);
+      border: 1px solid oklch(73% 0.026 92 / 0.38);
+      background:
+        linear-gradient(135deg, oklch(99% 0.006 92 / 0.46), oklch(90% 0.022 92 / 0.18)),
+        repeating-linear-gradient(90deg, transparent 0 18px, oklch(35% 0.02 90 / 0.05) 18px 19px);
+    }
+
+    .return-center .showcase::before {
+      inset: 18px 46px 70px 18px;
+      transform: rotate(1.3deg);
+      border: 1px solid oklch(72% 0.03 92 / 0.34);
+      background:
+        linear-gradient(90deg, oklch(100% 0 0 / 0.36), transparent 38%),
+        radial-gradient(circle at 20% 30%, oklch(100% 0 0 / 0.32), transparent 13rem),
+        oklch(96% 0.012 92 / 0.22);
+    }
+
+    .return-center .showcase::after {
+      inset: 0;
+      opacity: 0.72;
+      background:
+        linear-gradient(122deg, transparent 0 17%, oklch(20% 0.02 92 / 0.12) 17.1% 17.25%, transparent 17.5% 100%),
+        linear-gradient(77deg, transparent 0 61%, oklch(20% 0.02 92 / 0.10) 61.1% 61.22%, transparent 61.5% 100%),
+        linear-gradient(11deg, transparent 0 43%, oklch(20% 0.02 92 / 0.08) 43.1% 43.18%, transparent 43.5% 100%),
+        repeating-linear-gradient(96deg, transparent 0 42px, oklch(20% 0.02 92 / 0.035) 42px 43px, transparent 43px 108px);
+    }
+
+    .return-center .terminal,
+    .return-center .artifact,
+    .return-center .swatch {
+      background-color: oklch(98% 0.008 92 / 0.72);
+      backdrop-filter: blur(1px);
+    }
+
+    .soft-os {
+      --paper: oklch(96% 0.01 115);
+      --panel: oklch(92% 0.012 115);
+      --ink-local: oklch(19% 0.018 115);
+      --soft: oklch(45% 0.025 118);
+      --line: oklch(76% 0.025 116);
+      --accent-a: oklch(56% 0.11 153);
+      --accent-b: oklch(60% 0.09 253);
+      --accent-c: oklch(58% 0.13 38);
+    }
+
+    .archive {
+      --paper: oklch(93% 0.025 77);
+      --panel: oklch(88% 0.03 75);
+      --ink-local: oklch(19% 0.025 65);
+      --soft: oklch(43% 0.035 65);
+      --line: oklch(69% 0.04 72);
+      --accent-a: oklch(52% 0.14 27);
+      --accent-b: oklch(48% 0.09 255);
+      --accent-c: oklch(56% 0.1 90);
+    }
+
+    .soft-os .brief h2,
+    .soft-os .artifact-title {
+      font-family: var(--sans);
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    .archive .option-inner {
+      grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.6fr);
+    }
+
+    .archive .brief h2,
+    .archive .artifact-title {
+      font-family: var(--mono);
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+
+    .archive .label,
+    .archive .stamp {
+      border-radius: 2px;
+    }
+
+    .decision {
+      margin-top: 36px;
+      padding: 28px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: oklch(98% 0.008 84 / 0.78);
+      box-shadow: var(--shadow);
+    }
+
+    .decision h2 {
+      font-family: var(--serif);
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .decision-card {
+      padding: 16px;
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      background: var(--page);
+    }
+
+    .decision-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      color: oklch(50% 0.13 34);
+    }
+
+    .decision-card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 880px) {
+      main {
+        width: min(100% - 24px, 680px);
+        padding-top: 28px;
+      }
+
+      .intro,
+      .option-inner,
+      .sample-grid,
+      .decision-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .brief {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .swatches {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Lot visual style options</h1>
+        <p class="intro-copy">Four tactile directions for a Markdown-native personal operating system. Each option keeps the product calm, factual, and interrupt-safe while exploring a minimal risograph texture system.</p>
+      </div>
+      <div class="meta" aria-label="Project context">
+        <div><strong>Product</strong> personal OS plugin</div>
+        <div><strong>Metaphor</strong> plumb line, drift, alignment</div>
+        <div><strong>Surface</strong> docs, command output, generated reports</div>
+        <div><strong>Register</strong> product utility with brand texture</div>
+      </div>
+    </section>
+
+    <section class="option field" aria-labelledby="field-title">
+      <div class="option-inner">
+        <div class="brief">
+          <div>
+            <span class="label">Option 01</span>
+            <h2 id="field-title">Field Notebook</h2>
+            <p>Lot as a working notebook: quiet paper, useful marks, simple sections, and enough texture to feel lived in without turning every screen into a poster.</p>
+          </div>
+          <ul class="use-list">
+            <li><span>Best</span> README, docs, onboarding</li>
+            <li><span>Mood</span> practical, warm, human</li>
+            <li><span>Risk</span> may feel too soft for automation</li>
+          </ul>
+        </div>
+        <div class="showcase">
+          <div class="swatches" aria-label="Field Notebook palette">
+            <div class="swatch" style="background: oklch(96% 0.018 88)">paper</div>
+            <div class="swatch" style="background: oklch(20% 0.018 80); color: oklch(94% 0.012 88)">graphite</div>
+            <div class="swatch" style="background: oklch(55% 0.15 34)">stamp red</div>
+            <div class="swatch" style="background: oklch(58% 0.075 225)">blue pencil</div>
+            <div class="swatch" style="background: oklch(58% 0.08 142)">habit green</div>
+          </div>
+          <div class="sample-grid">
+            <pre class="terminal"><span class="accent">lot / checkin / 2026-04-30</span>
+---------------------------------------
+energy: 6/10 <span class="quiet">same as last check-in</span>
+intention: finish the Lot visual system
+blocker: scattered implementation surface
+habits: 2/3
+inbox: 5 pending
+---------------------------------------
+connects to: [[product-foundation]]</pre>
+            <article class="artifact">
+              <h3>Daily note</h3>
+              <div class="artifact-title">Today</div>
+              <p>One page for focus, check-in, habits, inbox, and a few notes. Everything stays readable as Markdown.</p>
+              <div class="measure">
+                <div class="plumb"></div>
+                <div class="drift"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="option return-center" aria-labelledby="return-center-title">
+      <div class="option-inner">
+        <div class="brief">
+          <div>
+            <span class="label">Option 02</span>
+            <h2 id="return-center-title">Return to Center</h2>
+            <p>The strongest identity fit: Lot as an instrument. A plumb line, calibration ticks, drift rings, translucent paper overlays, and exact labels make the core metaphor visible.</p>
+          </div>
+          <ul class="use-list">
+            <li><span>Best</span> identity, landing, command UI</li>
+            <li><span>Mood</span> precise, grounded, memorable</li>
+            <li><span>Risk</span> needs restraint to avoid diagram overload</li>
+          </ul>
+        </div>
+        <div class="showcase">
+          <div class="swatches" aria-label="Return to Center palette">
+            <div class="swatch" style="background: oklch(95% 0.014 92)">map paper</div>
+            <div class="swatch" style="background: oklch(18% 0.02 92); color: oklch(94% 0.012 92)">ink</div>
+            <div class="swatch" style="background: oklch(54% 0.16 31)">signal red</div>
+            <div class="swatch" style="background: oklch(62% 0.09 188)">level cyan</div>
+            <div class="swatch" style="background: oklch(52% 0.08 148)">oxidized green</div>
+          </div>
+          <div class="sample-grid">
+            <pre class="terminal"><span class="accent">lot / goal review / 2026-04-30</span>
+---------------------------------------
+progress
+  * visual system: active, 4 days
+  * onboarding polish: 7/12 checks
+
+alignment
+  focus: ship Lot as a reliable personal OS
+  direction: reduce drift through daily capture
+  check-ins: focus mentioned 4x this week
+  tension: inbox noise appeared in 3 acted items</pre>
+            <article class="artifact">
+              <h3>Drift report</h3>
+              <div class="artifact-title">return center</div>
+              <p>The line is the brand primitive. It can become a divider, progress axis, report mark, or generated artifact cover.</p>
+              <div class="measure">
+                <div class="plumb"></div>
+                <div class="drift"></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="option soft-os" aria-labelledby="soft-os-title">
+      <div class="option-inner">
+        <div class="brief">
+          <div>
+            <span class="label">Option 03</span>
+            <h2 id="soft-os-title">Soft Operating System</h2>
+            <p>A more productized expression. The texture moves into headers and empty states, while the interface stays compact, systematic, and easy to scan.</p>
+          </div>
+          <ul class="use-list">
+            <li><span>Best</span> future web UI, Obsidian panel</li>
+            <li><span>Mood</span> clear, modern, repeatable</li>
+            <li><span>Risk</span> less distinctive than the metaphor-led options</li>
+          </ul>
+        </div>
+        <div class="showcase">
+          <div class="swatches" aria-label="Soft Operating System palette">
+            <div class="swatch" style="background: oklch(96% 0.01 115)">mist</div>
+            <div class="swatch" style="background: oklch(19% 0.018 115); color: oklch(95% 0.01 115)">ink</div>
+            <div class="swatch" style="background: oklch(56% 0.11 153)">goals</div>
+            <div class="swatch" style="background: oklch(60% 0.09 253)">check-in</div>
+            <div class="swatch" style="background: oklch(58% 0.13 38)">inbox</div>
+          </div>
+          <div class="sample-grid">
+            <pre class="terminal"><span class="accent">lot / heartbeat / 2026-04-30</span>
+---------------------------------------
+active
+  * morning-collect   daily 08:00   cron
+  * morning-daily     daily 08:30   cron
+  * weekly-review     fri 18:00     schedule
+
+paused
+  none
+
+issues
+  none</pre>
+            <div class="report" aria-label="Workflow status">
+              <div class="report-row"><strong>Check-in</strong><span>ready</span></div>
+              <div class="report-row"><strong>Inbox</strong><span>5 pending</span></div>
+              <div class="report-row"><strong>Goals</strong><span>2 active</span></div>
+              <div class="report-row"><strong>Daily</strong><span>template set</span></div>
+              <div class="report-row"><strong>Audit</strong><span>not scheduled</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="option archive" aria-labelledby="archive-title">
+      <div class="option-inner">
+        <div class="brief">
+          <div>
+            <span class="label">Option 04</span>
+            <h2 id="archive-title">Archive Print</h2>
+            <p>Lot as an artifact trail. Every generated note, report, and session log feels like part of a coherent archive with stamped metadata.</p>
+          </div>
+          <ul class="use-list">
+            <li><span>Best</span> report covers, social previews</li>
+            <li><span>Mood</span> archival, tactile, distinctive</li>
+            <li><span>Risk</span> too stylized for daily product use</li>
+          </ul>
+        </div>
+        <div class="showcase">
+          <div class="swatches" aria-label="Archive Print palette">
+            <div class="swatch" style="background: oklch(93% 0.025 77)">folder</div>
+            <div class="swatch" style="background: oklch(19% 0.025 65); color: oklch(93% 0.025 77)">brown ink</div>
+            <div class="swatch" style="background: oklch(52% 0.14 27)">coral stamp</div>
+            <div class="swatch" style="background: oklch(48% 0.09 255)">faded indigo</div>
+            <div class="swatch" style="background: oklch(56% 0.1 90)">file gold</div>
+          </div>
+          <div class="sample-grid">
+            <pre class="terminal"><span class="accent">lot / inbox eval / 2026-04-30</span>
+---------------------------------------
+period: last 30 days
+items triaged: 47
+
+proposals
+  1. [data] add wait action
+  2. [ops] auto-archive newsletters
+  3. [skill] add Apple Notes source
+
+apply proposal #?</pre>
+            <article class="artifact">
+              <h3>Session log</h3>
+              <div class="artifact-title">20260430 triage</div>
+              <p>High texture belongs on artifacts that are read after the fact, not on every prompt or control.</p>
+              <span class="stamp">processed</span>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="decision" aria-labelledby="decision-title">
+      <h2 id="decision-title">Suggested path</h2>
+      <div class="decision-grid">
+        <article class="decision-card">
+          <strong>Primary</strong>
+          <p>Use Return to Center as the identity system. It makes the plumb line metaphor ownable.</p>
+        </article>
+        <article class="decision-card">
+          <strong>Docs</strong>
+          <p>Use Field Notebook for README, onboarding docs, and setup guides.</p>
+        </article>
+        <article class="decision-card">
+          <strong>Product</strong>
+          <p>Use Soft Operating System if a web UI, Obsidian view, or status dashboard appears later.</p>
+        </article>
+        <article class="decision-card">
+          <strong>Artifacts</strong>
+          <p>Reserve Archive Print for generated reports, exports, and shareable covers.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -166,10 +166,10 @@ Use AskUserQuestion:
 **Question:** "This folder has existing content. How do you want to proceed?"
 **Options:**
 1. "Add Lot data here" — create `lot-data/` inside this folder, start fresh
-2. "Audit this vault first" — run `/lot audit quick` to see what's here before setting up (hands off to lot-audit, returns to onboard after)
+2. "Audit this vault first" — stop onboarding, run `/lot audit quick` instead. User can re-run `/lot onboard` after reviewing the audit report.
 3. "Pick a different path" — re-ask the path question
 
-Default: option 1. The audit is opt-in — don't push it.
+Default: option 1. The audit is opt-in — if picked, onboard ends and hands off to audit (no automatic return).
 
 Create the `lot-data/` directory at the chosen path with subdirectories: `shared/goals/`, `shared/checkins/`, `private/`, `inbox/`, `inbox/processed/`, `inbox/eval/`, `sessions/`.
 
@@ -302,8 +302,9 @@ Read scan.md findings. Begin asking questions, one at a time. After each answer:
 
 #### When to use AskUserQuestion vs. free text
 
-- **AskUserQuestion**: when there is a closed list of options (Q1 mirror with scan findings, config settings, any yes/no/pick-one). Always include a free-form escape option ("Something else", "Other").
-- **Free text**: when the answer is personal and open-ended (Q2 blockers, Q3 anti-goals, Q5 friction, Q6 wins, Q7 episodes). These are descriptions, not selections.
+- **AskUserQuestion (single select)**: when there is one answer to pick (Q1 focus, Q2 blocker, config settings, checkpoints). Always include a free-form escape option ("Something else", "Other").
+- **AskUserQuestion (multiSelect: true)**: when the field is a list and the user should pick all that apply (Q3 anti-goals, Q5 friction, Q6 energy sources). The "Other" option is auto-added by the tool for free-form input.
+- **Free text**: when the answer is deeply personal and narrative (Q7 episodes, Q8 tension, Q9 direction). These need the user's own words, not selections.
 
 #### Question bank
 
@@ -333,7 +334,7 @@ If the user picks "Something else", ask a follow-up: "What's the one thing that 
 
 If scan found nothing (no sources available), skip AskUserQuestion and ask open-ended: "What's the one thing that matters most to you right now?"
 
-*On answer:* Write `current_focus` to profile.md. If concrete enough (has a noun and a verb), also create `lot-data/goals/{date}-{slug}.md` with the goal schema from the Lot design spec. If too vague, mark field as filled anyway — the granularity gate runs once at the end, not per-question.
+*On answer:* Write `current_focus` to profile.md. If concrete enough (has a noun and a verb), also create `lot-data/shared/goals/{date}-{slug}.md` with the goal schema from the Lot design spec. If too vague, mark field as filled anyway — the granularity gate runs once at the end, not per-question.
 
 *Artifacts produced:* profile.md (created/updated), optionally one goal file.
 
@@ -359,13 +360,20 @@ If scan found nothing (no sources available), skip AskUserQuestion and ask open-
 
 *Target fields:* `anti_goals`
 
-| Tone | Phrasing |
-|------|----------|
-| `direct` | "What would you like to stop doing this week?" |
-| `coaching` | "If you could take one thing off your plate entirely, what would it be?" |
-| `neurodivergent` | "Name one thing you want to NOT do this week." |
+Use AskUserQuestion with **multiSelect: true**. Tone-adapted question:
+- `direct`: "What would you like to stop doing this week? Pick all that apply."
+- `coaching`: "What would you take off your plate this week? Select everything that resonates."
+- `neurodivergent`: "Things to NOT do this week. Check all that fit."
 
-*On answer:* Write `anti_goals` list to profile.md. This feeds drift detection — "you said you'd stop X, but your calendar shows 6 hours of it."
+Suggested options (adapt based on context from prior answers):
+1. "Designing instead of shipping"
+2. "Checking social media / news"
+3. "Taking on new commitments"
+4. "Perfectionism / over-polishing"
+
+(User can always add their own via the auto-added "Other" option.)
+
+*On answer:* Write all selected items to `anti_goals` list in profile.md. This feeds drift detection — "you said you'd stop X, but your calendar shows 6 hours of it."
 
 *Artifacts produced:* profile.md updated.
 
@@ -391,13 +399,18 @@ If scan found nothing (no sources available), skip AskUserQuestion and ask open-
 
 *Target fields:* `friction_patterns`
 
-| Tone | Phrasing |
-|------|----------|
-| `direct` | "Last week — what moment made you think 'this is a waste of my time'?" |
-| `coaching` | "What drained your energy this week? Not what was hard — what felt pointless?" |
-| `neurodivergent` | "What's the most annoying thing you had to do recently?" |
+Use AskUserQuestion with **multiSelect: true**. Tone-adapted question:
+- `direct`: "What wastes your time? Pick all that apply."
+- `coaching`: "What drained your energy recently? Not what was hard — what felt pointless. Select all that fit."
+- `neurodivergent`: "Annoying time-wasters. Check all that fit."
 
-*On answer:* Write `friction_patterns` list to profile.md. This shapes which Lot features to suggest next — if friction is "meetings," suggest lot-triage; if "inbox," suggest lot-import; if "context switching," suggest lot-context-load.
+Suggested options (adapt based on context):
+1. "Context switching between projects"
+2. "Meetings / calls"
+3. "Email / inbox triage"
+4. "Admin / bureaucracy"
+
+*On answer:* Write all selected items to `friction_patterns` list in profile.md. This shapes which Lot features to suggest next — if friction is "meetings," suggest lot-triage; if "inbox," suggest lot-import; if "context switching," suggest lot-context-load.
 
 *Artifacts produced:* profile.md updated.
 
@@ -407,13 +420,18 @@ If scan found nothing (no sources available), skip AskUserQuestion and ask open-
 
 *Target fields:* `energy_sources`
 
-| Tone | Phrasing |
-|------|----------|
-| `direct` | "What felt genuinely good recently?" |
-| `coaching` | "When did you last feel like you were doing exactly the right thing?" |
-| `neurodivergent` | "Last time you were in flow — what were you doing?" |
+Use AskUserQuestion with **multiSelect: true**. Tone-adapted question:
+- `direct`: "What gives you energy? Pick all that apply."
+- `coaching`: "When do you feel like you're doing exactly the right thing? Select all that fit."
+- `neurodivergent`: "Things that put you in flow. Check all that fit."
 
-*On answer:* Write `energy_sources` list to profile.md. Used by neurodivergent modules (lot-stim matches tasks to energy sources) and by check-ins (morning intention pulls from energy sources, not just goals).
+Suggested options (adapt based on context — use focus and friction answers to infer likely sources):
+1. "Deep focused work (coding, writing, designing)"
+2. "Teaching / coaching / helping people"
+3. "Building something new"
+4. "Physical movement / exercise"
+
+*On answer:* Write all selected items to `energy_sources` list in profile.md. Used by neurodivergent modules (lot-stim matches tasks to energy sources) and by check-ins (morning intention pulls from energy sources, not just goals).
 
 *Artifacts produced:* profile.md updated.
 
@@ -521,7 +539,7 @@ If the depth setting doesn't allow more questions (user chose `quick`), skip the
 Ensure these files exist and are consistent:
 
 - `lot-data/profile.md` — all collected fields, unfilled fields as `null`
-- `lot-data/goals/{date}-{slug}.md` — at least one goal if `current_focus` was captured
+- `lot-data/shared/goals/{date}-{slug}.md` — at least one goal if `current_focus` was captured
 - `lot-data/config.md` — rhythm fields updated from energy answers if still null
 - `lot-data/sessions/{YYYYMMDD}-{HHMM}-onboard.md` — full transcript of the interview
 
@@ -704,7 +722,7 @@ NDJSON events:
 {"event": "ready", "ts": "..."}
 {"event": "scan_complete", "ts": "...", "sources": {"vault": 1247, "linear": 28, "calendar": 6}}
 {"event": "field_filled", "ts": "...", "field": "current_focus", "value": "Team OKR tracking", "coverage": 0.15}
-{"event": "artifact_created", "ts": "...", "type": "goal", "path": "lot-data/goals/20260430-okr-team-okr-tracking.md"}
+{"event": "artifact_created", "ts": "...", "type": "goal", "path": "lot-data/shared/goals/20260430-okr-team-okr-tracking.md"}
 {"event": "summary", "ts": "...", "coverage": 0.30, "fields_filled": 4, "fields_total": 13, "artifacts": ["profile", "goal"]}
 ```
 
