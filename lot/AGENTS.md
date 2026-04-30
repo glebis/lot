@@ -7,6 +7,7 @@ Personal OS plugin for teams. Composes existing skills into goal tracking, check
 - `lot` — Smart entry point: if no config, runs onboard. If configured, shows status and suggests next action.
 - `lot onboard` — Coverage-driven onboarding: scans data, interviews you, creates profile + goals. Quit anytime.
 - `lot config` — View or edit settings (tone, depth, framework, channel, rhythm). Callable anytime.
+- `lot config reset` — Reset all settings to defaults and re-run the setup wizard.
 - `lot inbox` — Collect incoming signals from email, Linear, daily TODOs. Triage interactively.
 - `lot inbox triage` — Process pending inbox items one by one.
 - `lot inbox eval` — Review triage patterns and propose system improvements.

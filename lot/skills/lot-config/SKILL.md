@@ -121,19 +121,54 @@ Write the change, confirm with one line: `"tone → coaching"`
 
 ### Interactive mode (no arguments, user wants to change)
 
-Present each setting as a numbered list with current value marked. One setting at a time. Skip settings the user doesn't want to change.
+Use AskUserQuestion for each setting. Present one at a time. Skip settings the user doesn't want to change.
 
-```
-Tone (currently: direct):
-  1. direct — short, no framing
-  2. coaching — warmer, reflective
-  3. neurodivergent — shortest, explicit checkpoints
-  (press enter to keep current)
-```
+**Tone** — use AskUserQuestion:
+- Question: "How should Lot talk to you? (currently: {current_value})"
+- Options:
+  1. "Direct — Short, no framing. Just the question."
+  2. "Coaching — Warmer, reflective. References what you've said before."
+  3. "Neurodivergent — Shortest possible. One thing at a time. Explicit checkpoints."
+  4. "Keep current"
+
+**Depth** — use AskUserQuestion:
+- Question: "How deep should sessions go? (currently: {current_value})"
+- Options:
+  1. "Quick (~2 min) — One goal, basic profile."
+  2. "Standard (~5 min) — Goal + rhythm + friction patterns."
+  3. "Deep (~15 min) — Full profile with episodes and tensions."
+  4. "No limit — Keep going as long as you have energy."
+  5. "Keep current"
+
+**Framework** — use AskUserQuestion:
+- Question: "Which questioning approach? (currently: {current_value})"
+- Options:
+  1. "ACT — Concrete, episode-driven. Connects actions to values."
+  2. "GROW — Structured steps. Goal/Reality/Options/Will."
+  3. "Coaching Habit — Open-ended, exploratory. Space to think."
+  4. "Auto — System picks based on context."
+  5. "Keep current"
+
+**Channel** — use AskUserQuestion:
+- Question: "Where should Lot reach you? (currently: {current_value})"
+- Options:
+  1. "Terminal only — Only when you type /lot."
+  2. "Telegram — Proactive check-in pings at scheduled times."
+  3. "Both — Telegram for pings, terminal for deep sessions."
+  4. "Keep current"
+
+After each choice, confirm with one line: `"tone → coaching"`. After all settings, show the full config block.
 
 ### Reset
 
-`/lot config reset` — restore all defaults, confirm before applying.
+`/lot config reset` — restore all defaults and re-run the config wizard.
+
+1. Ask for confirmation: "This will reset all settings to defaults and re-run the setup wizard. Continue?"
+2. If yes: delete `lot-data/config.md`, then run the full interactive config wizard (same as Phase 0 Step 5 in lot-onboard: tone, depth, channel via AskUserQuestion with descriptions)
+3. Write new `lot-data/config.md` with chosen values
+4. Confirm: "Config reset. New settings applied."
+
+This is useful when the user wants to start fresh or picked wrong settings during onboard.
 
 ## Headless mode
 

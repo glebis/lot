@@ -19,7 +19,11 @@ tiers: [line, brief, full]
 
 # lot-onboard
 
-Coverage-driven onboarding that produces usable artifacts at every exit point. The user can stop after any answer and still have a working Lot setup proportional to what they shared.
+## CRITICAL: EXECUTION ORDER
+
+**Your VERY FIRST action must be printing the welcome message below. Do NOT run any Bash commands, file reads, scans, or tool calls before printing the welcome. No date checks, no directory checks, no source scans. The welcome message is the first thing the user sees.**
+
+After the welcome, proceed step by step through Phase 0 (interactive setup wizard). Only after the wizard is complete do you scan data sources in Phase 1.
 
 ## When to use
 
@@ -29,20 +33,13 @@ Coverage-driven onboarding that produces usable artifacts at every exit point. T
 
 ## Design principles
 
-1. **Show before ask** — scan first, present findings, let the user correct. People are better editors than authors.
+1. **Welcome first, scan later** — the user must understand what's happening before anything runs in the background.
 2. **One question per turn** — never batch questions. Every assistant turn ends with exactly one question.
 3. **Every answer writes a file** — even the first answer produces a usable goal file. Nothing is buffered.
 4. **Coverage, not script** — track schema fill rate, not a fixed sequence. Stop at the configured threshold.
 5. **Concrete over abstract** — if the user says something vague, ask one follow-up. Accept the second answer regardless.
 6. **Framework is scaffolding** — the coaching framework informs your question choice. The user never sees framework names unless they ask.
 7. **Tone shapes delivery** — same question, different phrasing per tone setting.
-
-## Prerequisites
-
-- `lot-data/config.md` must exist (created by `lot config`, or auto-created with defaults on first `/lot` run)
-- Read config fields: `depth`, `tone`, `framework`, `channel`
-
-If `config.md` is missing, run inline config first (see §Quick config).
 
 ## Coverage model
 
@@ -200,7 +197,7 @@ Do NOT ask permission — just check what's accessible. This should take <10 sec
 | Source | How to check | What to extract |
 |--------|-------------|----------------|
 | Obsidian vault | Check for `.obsidian/` in common locations | Note count, folder structure, recent daily notes |
-| Linear | Run `linear` CLI if available | Active projects, open issues, top priorities |
+| Linear | Run `~/.claude/skills/linear/scripts/linear list --limit 5` if the script exists | Active projects, open issues, top priorities |
 | Calendar | Check `icalBuddy` or calendar-sync | Today's events, meeting density this week |
 | Health MCP | Check availability | HRV trend, sleep last night, recent activity |
 | Email | Check `gws` availability | Unread count, threads with pending actions |
