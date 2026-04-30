@@ -1,3 +1,5 @@
+![Lot: Return to Center](docs/assets/lot-return-center-ad.png)
+
 # Lot
 
 *das Lot* — the plumb line. Finds true vertical.
