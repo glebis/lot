@@ -1,6 +1,6 @@
 ---
 name: lot-goals
-description: Manage OKRs and behavioral goals — create, update, list, review, drift check. Goals are Markdown files with flat YAML frontmatter in the portable Lot schema. Triggers on "/lot goals", "create a goal", "update goal", "list goals", "goal review", "drift check".
+description: Manage OKRs and behavioral goals — create, update, list, review, drift check, stress-test. Goals are Markdown files with flat YAML frontmatter in the portable Lot schema. Triggers on "/lot goals", "create a goal", "update goal", "list goals", "goal review", "drift check", "stress-test this goal".
 io_contract:
   reads:
     - "lot-data/profile.md"
@@ -26,7 +26,9 @@ Goal management. Two types: OKRs (quantifiable targets) and behavioral goals (di
 - `/lot goals update` — update an existing goal's progress
 - `/lot goals review` — weekly review of all goals
 - `/lot goals drift` — lightweight drift check
-- User says "create a goal", "set an OKR", "track this goal", etc.
+- `/lot goals stress-test` — failure-prevention exercises (pre-mortem, inversion, fear-setting, etc.)
+- `/lot goals stress-test {goal-id} premortem` — run a specific exercise on a specific goal
+- User says "create a goal", "set an OKR", "track this goal", "stress-test this goal", etc.
 
 ## Subcommands
 
@@ -208,6 +210,142 @@ Quick drift check without salience engine. Read profile (`current_focus`, `direc
 Report factually: "You said {current_focus} is priority 1, but 0 of 5 check-in intentions mention it. Your {tension} appeared in 3 inbox items you acted on."
 
 No scoring, no judgment. Facts only. This is the lightweight precursor to lot-drift (Phase 1).
+
+### stress-test
+
+Failure-prevention exercises for important goals. Run after creating a goal, or anytime on an existing one.
+
+`/lot goals stress-test` — pick a goal, then pick an exercise. Or `/lot goals stress-test {goal-id} premortem`.
+
+#### Step 1: Pick a goal
+
+If not specified, list active goals and use AskUserQuestion to pick one.
+
+#### Step 2: Pick an exercise
+
+Use AskUserQuestion:
+
+**Question:** "Which exercise do you want to run on '{goal_title}'?"
+
+**Options:**
+1. **Pre-mortem** — "It's 6 months from now and this goal failed completely. What went wrong?"
+2. **Future press release** — Write the announcement of success. What does the headline say?
+3. **Inversion** — "What would guarantee failure? List 5 things. Now: are you doing any of them?"
+4. **Fear-setting** — Define fears, prevention actions, and repair actions for this goal.
+5. **10/10/10** — How will you feel about this in 10 minutes, 10 months, 10 years?
+6. **Regret minimization** — "At 80, will you regret not pursuing this?"
+
+#### Exercise: Pre-mortem (Gary Klein)
+
+The most powerful failure-prevention tool. Forces the team to imagine failure *before* it happens.
+
+Ask these questions one at a time:
+
+1. "Imagine it's {deadline} and this goal failed completely. The outcome is zero. What happened?"
+   — Let the user list 3-5 failure scenarios. Don't prompt — let them generate freely.
+
+2. For each scenario, ask: "How likely is this? (high / medium / low)"
+
+3. For high/medium scenarios, ask: "What's one concrete action that would prevent this?"
+
+Write the pre-mortem to the goal file under `## Pre-mortem`:
+
+```markdown
+## Pre-mortem ({date})
+
+| Failure scenario | Likelihood | Prevention |
+|-----------------|-----------|-----------|
+| {scenario 1} | high | {action} |
+| {scenario 2} | medium | {action} |
+| {scenario 3} | low | — |
+```
+
+After completing, offer: "Want to add these prevention actions as key results on the goal?"
+
+#### Exercise: Future press release (Amazon "Working Backwards")
+
+Forces clarity on what success actually looks like — not metrics, but narrative.
+
+Ask:
+
+1. "Write a 2-3 sentence announcement as if this goal succeeded. What's the headline? What changed?"
+
+2. "Who benefits? What do they say about it?"
+
+3. "What's the one detail that makes this feel real, not aspirational?"
+
+Write to goal file under `## Future press release ({date})`.
+
+This exercise reveals whether the goal is clear enough to explain to someone else. If the user struggles to write the headline, the goal needs sharpening.
+
+#### Exercise: Inversion (Charlie Munger)
+
+Turn the problem upside down — instead of "how do I succeed?", ask "how do I guarantee failure?"
+
+Ask:
+
+1. "List 5 things that would guarantee this goal fails."
+   — Accept the list. Don't judge. Common answers: "stop tracking it", "say yes to everything else", "never block time for it."
+
+2. "Now honestly — are you currently doing any of these?"
+
+3. For each "yes": "What would you change this week?"
+
+Write to goal file under `## Inversion ({date})`.
+
+#### Exercise: Fear-setting (Tim Ferriss)
+
+Three columns: Define, Prevent, Repair.
+
+Ask:
+
+1. "What are you afraid will happen if you pursue this goal aggressively? List 3 fears."
+
+2. For each fear: "What can you do to prevent this from happening?"
+
+3. For each fear: "If it happened anyway, what would you do to repair the damage?"
+
+4. Final question: "What's the cost of inaction — of NOT pursuing this goal for 6 months?"
+
+Write to goal file under `## Fear-setting ({date})` as a table.
+
+#### Exercise: 10/10/10 (Suzy Welch)
+
+Quick decision clarity — three time horizons.
+
+Ask:
+
+1. "How will you feel about this goal in 10 minutes?" (immediate emotional reaction)
+2. "How will you feel about it in 10 months?" (after the work)
+3. "How will you feel about it in 10 years?" (long-term significance)
+
+This often reveals whether a goal is driven by urgency (10 min) vs. importance (10 years). Write to goal file under `## 10/10/10 ({date})`.
+
+#### Exercise: Regret minimization (Jeff Bezos)
+
+One question:
+
+"Imagine you're 80 years old, looking back. Will you regret not having pursued '{goal_title}'?"
+
+If yes → the goal matters. Ask: "What's the smallest step you could take this week to make progress?"
+If no → ask: "Is this goal worth keeping? Or is it someone else's priority?"
+
+Write to goal file under `## Regret minimization ({date})`.
+
+#### After any exercise
+
+1. Write results to the goal file (append, never overwrite existing sections)
+2. Update `stress_tested: true` and `last_stress_test: '[[{YYYYMMDD}]]'` in frontmatter
+3. Offer: "Want to run another exercise, or is this enough for now?"
+4. If pre-mortem generated prevention actions, offer to add them as key results
+
+#### When to suggest stress-testing
+
+After `/lot goals create`, if the goal has a deadline or target > 1 month away, offer:
+
+"This is a big goal. Want to stress-test it? Pre-mortem takes 5 minutes and often reveals blind spots."
+
+One-line offer, not a push. The user can ignore it.
 
 ## Slug generation
 

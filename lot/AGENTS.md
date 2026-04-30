@@ -18,6 +18,7 @@ Personal OS plugin for teams. Composes existing skills into goal tracking, check
 - `lot goals update [goal-id]` — Update a goal's progress.
 - `lot goals review` — Weekly review with alignment and drift check.
 - `lot goals drift` — Lightweight drift check: declared priorities vs. actual activity.
+- `lot goals stress-test` — Failure-prevention exercises: pre-mortem, future press release, inversion, fear-setting, 10/10/10, regret minimization.
 - `lot advise` — Review usage patterns, score workflows, suggest what to automate/simplify/drop. Tracks last run, nudges when due.
 - `lot daily` — Generate today's daily note from template. First run: setup wizard to choose sections.
 - `lot daily setup` — Configure daily note template (what to track, format, location).
