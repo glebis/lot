@@ -202,6 +202,7 @@ Do NOT ask permission — just check what's accessible. This should take <10 sec
 | Health MCP | Check availability | HRV trend, sleep last night, recent activity |
 | Email | Check `gws` availability | Unread count, threads with pending actions |
 | Git | Check current repo status | Recent commits, branch activity |
+| Claude Code sessions | Check `session-analyzer` skill availability, or list recent sessions | What the user has been working on in the last few days |
 
 Write findings to `lot-data/scan.md`:
 
@@ -230,21 +231,30 @@ owner: "{name}"
 
 If a source errors or is unavailable, skip it silently. Record `unavailable` in scan.md. Never ask the user to configure sources during onboarding — that's a later concern.
 
-After scanning, print a brief summary of what was found:
+After scanning, print a brief summary of what was found. Be explicit about WHERE each piece of data came from — the user should understand what was scanned and be able to verify.
 
 ```
 lot · scan complete
 ───────────────────────────────────────
-  ◆ Vault: {count} notes
-  ◆ Calendar: {count} events today
-  ◆ Linear: {count} open issues
+I checked these sources in your environment:
+
+  ◆ Vault: {count} notes (from .obsidian/ in current directory)
+  ◆ Git: {count} recent commits (from git log)
+  ◆ Calendar: {count} events today (from icalBuddy)
+  ◆ Linear: {count} open issues (from Linear CLI)
+  ◆ Sessions: {count} Claude Code sessions this week (from session history)
   ◇ Health: not available
   ◇ Email: not configured
+
+Notable things I found:
+  · {finding 1 with source label} (from: git)
+  · {finding 2 with source label} (from: Linear)
+  · {finding 3 with source label} (from: vault daily notes)
 
 Now let's talk about what matters to you.
 ```
 
-Use ◆ for available, ◇ for unavailable.
+Use ◆ for available, ◇ for unavailable. Every finding must include "(from: {source})" so the user knows where it came from. If the user asks about a finding, explain which tool/command produced it.
 
 ### Phase 2 — Interview loop (the actual onboarding)
 
@@ -273,19 +283,17 @@ Questions are ordered by priority (highest-value fields first), but the system s
 *Target fields:* `current_focus`
 *Prerequisite:* scan.md exists
 
-Use AskUserQuestion. Build options from scan findings — each option is a concrete thing found in the user's environment. Always include a free-form "Something else" option.
-
-Example (with 3 scan findings):
+Use AskUserQuestion. Build options from the scan findings shown above — the user already saw the source labels, so the options can be short. Always include a free-form "Something else" option.
 
 Question (tone-adapted):
-- `direct`: "Which of these is most urgent right now?"
-- `coaching`: "Looking at your environment, I found a few things. What feels most alive?"
+- `direct`: "Based on the scan above — which of these is your top priority right now?"
+- `coaching`: "From what I found — what feels most alive or pressing?"
 - `neurodivergent`: "Pick the one that matters most. You can change this later."
 
-Options:
-1. "{scan finding 1}" (e.g., "Lot spec/plan work — 5 recent commits")
-2. "{scan finding 2}" (e.g., "Lab 05 — session logged Apr 28")
-3. "{scan finding 3}" (e.g., "3 days of blank daily notes")
+Options (drawn from the "Notable things" in the scan summary):
+1. "{finding 1}" (e.g., "Lot spec/plan work")
+2. "{finding 2}" (e.g., "Lab 05 prep")
+3. "{finding 3}" (e.g., "Catching up on daily notes")
 4. "Something else (I'll describe it)"
 
 If the user picks "Something else", ask a follow-up: "What's the one thing that matters most right now?"
