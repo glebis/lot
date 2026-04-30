@@ -19,6 +19,13 @@ Personal OS plugin for teams. Composes existing skills into goal tracking, check
 - `lot goals review` — Weekly review with alignment and drift check.
 - `lot goals drift` — Lightweight drift check: declared priorities vs. actual activity.
 - `lot advise` — Review usage patterns, score workflows, suggest what to automate/simplify/drop. Tracks last run, nudges when due.
+- `lot daily` — Generate today's daily note from template. First run: setup wizard to choose sections.
+- `lot daily setup` — Configure daily note template (what to track, format, location).
+- `lot heartbeat` — Show all scheduled routines and their status.
+- `lot heartbeat setup` — Interactive wizard to configure recurring operations.
+- `lot heartbeat add {routine}` — Add a specific routine (morning-collect, weekly-review, etc.).
+- `lot heartbeat pause/remove {routine}` — Pause or remove a routine.
+- `lot heartbeat run {routine}` — Trigger a routine manually right now.
 - `lot doctor` — Check skill dependencies, data integrity, config validity. Shows what's installed and what's missing.
 
 ## CLI Tools
