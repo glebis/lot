@@ -27,6 +27,14 @@ Personal OS plugin for teams. Composes existing skills into goal tracking, check
 - `lot heartbeat add {routine}` — Add a specific routine (morning-collect, weekly-review, etc.).
 - `lot heartbeat pause/remove {routine}` — Pause or remove a routine.
 - `lot heartbeat run {routine}` — Trigger a routine manually right now.
+- `lot decide` — Context-aware decision support. Checks energy, time, sleep, decision load before you decide.
+- `lot decide journal` — List past decisions with outcomes and confidence levels.
+- `lot decide review` — Review decisions due for 6-month follow-up.
+- `lot track` — Track anything with natural language: habits, media, substances, symptoms, metrics.
+- `lot track {item} {value}` — Quick log (e.g., `lot track exercise 30min`, `lot track coffee`).
+- `lot track add {name}` — Add a new item to the tracking registry.
+- `lot track stats` — Overview of all tracked items with trends.
+- `lot track media` — In-progress and recently finished books, shows, podcasts.
 - `lot audit` — Full vault audit: structure, links, tags, stale content, best practices. Non-destructive.
 - `lot audit quick` — Fast health check: structure + staleness only.
 - `lot audit {area}` — Audit a specific area (daily, people, tags, links, frontmatter).

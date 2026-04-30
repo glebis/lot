@@ -48,6 +48,9 @@ Start a new Claude Code session and run:
 | `/lot goals review` | Weekly review with drift check |
 | `/lot goals drift` | Lightweight drift detection |
 | `/lot goals stress-test` | Pre-mortem, inversion, fear-setting, and other failure-prevention exercises |
+| `/lot decide` | Context-aware decision support with energy/time/sleep check |
+| `/lot decide journal` | List past decisions |
+| `/lot decide review` | Review decisions due for 6-month follow-up |
 | `/lot daily` | Generate today's daily note from template |
 | `/lot daily setup` | Configure daily note sections and format |
 | `/lot heartbeat` | Show scheduled routines and their status |
