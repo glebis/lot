@@ -26,6 +26,9 @@ Personal OS plugin for teams. Composes existing skills into goal tracking, check
 - `lot heartbeat add {routine}` — Add a specific routine (morning-collect, weekly-review, etc.).
 - `lot heartbeat pause/remove {routine}` — Pause or remove a routine.
 - `lot heartbeat run {routine}` — Trigger a routine manually right now.
+- `lot audit` — Full vault audit: structure, links, tags, stale content, best practices. Non-destructive.
+- `lot audit quick` — Fast health check: structure + staleness only.
+- `lot audit {area}` — Audit a specific area (daily, people, tags, links, frontmatter).
 - `lot doctor` — Check skill dependencies, data integrity, config validity. Shows what's installed and what's missing.
 
 ## CLI Tools

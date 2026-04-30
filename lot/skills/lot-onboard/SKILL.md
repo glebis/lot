@@ -1,6 +1,8 @@
 ---
 name: lot-onboard
 description: Coverage-driven onboarding for Lot. Scans existing data, interviews the user one question at a time, writes usable artifacts at every exit point. Configurable depth, tone, and framework. User can quit anytime and still get a working system.
+model: haiku
+model_note: Onboarding is structured Q&A with file writes — Haiku handles it well at ~20x lower cost than Opus. Override with /lot:lot-onboard --model sonnet if needed.
 io_contract:
   reads:
     - "lot-data/config.md"
@@ -105,11 +107,15 @@ with your goals.
 
 Here's what happens next:
   1. A few quick setup questions (1-2 minutes)
-  2. I'll scan your available data sources
+  2. Point me at your data sources (vault, tasks, etc.)
   3. A short interview about what matters to you right now
   
 You can stop at any point. Every answer you give creates
 something usable — there's no wasted setup.
+
+⚡ This skill is designed for Haiku — fast and cheap.
+   If you're on Opus/Sonnet, it works fine but costs more
+   than it needs to.
 ```
 
 #### Step 2: Language
@@ -120,8 +126,9 @@ Use AskUserQuestion:
 
 **Options:**
 1. English
-2. Russian (Русский)
-3. Other (specify)
+2. Spanish (Español)
+3. Mandarin Chinese (中文)
+4. Hindi (हिन्दी)
 
 Store the choice in profile as `language`. All subsequent questions and all generated file content should be in the chosen language. Skill-internal field names and frontmatter keys stay in English.
 
@@ -138,13 +145,31 @@ Use AskUserQuestion:
 **Question:** "Where should Lot store your data? This is a folder where your goals, check-ins, and notes will live."
 
 **Options:**
-1. Here — `{current_working_directory}/lot-data/` (detected: this is an Obsidian vault / this is a git repo / etc.)
-2. Home — `~/lot-data/`
-3. Custom path (I'll specify)
+1. "Start fresh" — create a new `~/lot/` folder (recommended for first-time users)
+2. "Use this folder" — `{current_working_directory}/lot-data/` {if .obsidian/ detected: "(this is an Obsidian vault — Lot data will be queryable with Dataview)"}
+3. "Custom path" — I'll specify where
 
-Explain briefly: "Lot creates Markdown files you can read in any editor. If you use Obsidian, storing inside your vault means you can query Lot data with Dataview."
+Default: option 1 (start fresh).
+
+Explain briefly: "Lot creates Markdown files you can read in any editor. Starting fresh gives you a clean workspace. You can always import data from an existing vault later."
 
 If the user picks option 3, ask for the path. Expand `~` to `$HOME`. Verify the parent directory exists.
+
+**After resolving the path, check the target folder:**
+
+1. **Folder doesn't exist** → create it. Fresh setup. Proceed.
+2. **Folder exists and contains `lot-data/config.md`** → reconfiguration. "Found an existing Lot setup here. Want to update your config, or start fresh?" If update → hand off to `lot-config`. If start fresh → back up to `lot-data.bak.{timestamp}/` and proceed.
+3. **Folder exists and is empty** → fresh setup. Proceed.
+4. **Folder exists with other files but no `lot-data/`** → this is an existing vault/project. Ask:
+
+Use AskUserQuestion:
+**Question:** "This folder has existing content. How do you want to proceed?"
+**Options:**
+1. "Add Lot data here" — create `lot-data/` inside this folder, start fresh
+2. "Audit this vault first" — run `/lot audit quick` to see what's here before setting up (hands off to lot-audit, returns to onboard after)
+3. "Pick a different path" — re-ask the path question
+
+Default: option 1. The audit is opt-in — don't push it.
 
 Create the `lot-data/` directory at the chosen path with subdirectories: `shared/goals/`, `shared/checkins/`, `private/`, `inbox/`, `inbox/processed/`, `inbox/eval/`, `sessions/`.
 
@@ -188,21 +213,36 @@ Default: Terminal only
 
 Write `lot-data/config.md` with all chosen values. If the user accepted all defaults, write the defaults.
 
-### Phase 1 — Scan
+### Phase 1 — Connect data sources
 
-NOW scan available data sources silently. The user has been welcomed and has chosen their settings.
+Ask the user which data sources Lot should read from. Do NOT auto-detect or scan without asking — the user decides what Lot can see.
 
-Do NOT ask permission — just check what's accessible. This should take <10 seconds.
+Use AskUserQuestion (multiSelect: true):
 
-| Source | How to check | What to extract |
-|--------|-------------|----------------|
-| Obsidian vault | Check for `.obsidian/` in common locations | Note count, folder structure, recent daily notes |
-| Linear | Run `~/.claude/skills/linear/scripts/linear list --limit 5` if the script exists | Active projects, open issues, top priorities |
-| Calendar | Check `icalBuddy` or calendar-sync | Today's events, meeting density this week |
-| Health MCP | Check availability | HRV trend, sleep last night, recent activity |
-| Email | Check `gws` availability | Unread count, threads with pending actions |
-| Git | Check current repo status | Recent commits, branch activity |
-| Claude Code sessions | Check `session-analyzer` skill availability, or list recent sessions | What the user has been working on in the last few days |
+**Question:** "Which data sources should Lot read from? Pick all that apply."
+
+**Options:**
+1. **Obsidian vault** — "I'll ask for the path. Lot reads daily notes, recent activity, and structure."
+2. **Linear** — "Task management. Lot reads projects, issues, and priorities."
+3. **Calendar** — "Lot checks today's events and meeting density via icalBuddy."
+4. **None for now** — "Skip this. I'll connect sources later."
+
+For each selected source, ask for the path or verify availability:
+
+- **Obsidian vault**: Ask "Where is your vault?" with AskUserQuestion. Options: common locations detected on the machine (check `~/Brains/`, `~/Documents/`, `~/Obsidian/` for `.obsidian/` directories), plus "Custom path". Store as `vault_path` in config.md.
+- **Linear**: Check if `~/.claude/skills/linear/scripts/linear` exists and responds. If yes, confirm. If no, note as unavailable.
+- **Calendar**: Check if `icalBuddy` responds. If yes, confirm. If no, note as unavailable.
+
+#### Scan connected sources
+
+After the user confirms sources, scan ONLY the connected ones silently. This should take <10 seconds.
+
+| Source | What to extract |
+|--------|----------------|
+| Obsidian vault (at user-specified path) | Note count, folder structure, recent daily notes |
+| Linear (if connected) | Active projects, open issues, top priorities |
+| Calendar (if connected) | Today's events, meeting density this week |
+| Git (always — check lot_root) | Recent commits, branch activity |
 
 Write findings to `lot-data/scan.md`:
 
@@ -212,49 +252,42 @@ id: scan
 type: scan
 scanned_at: 2026-04-30T14:00:00Z
 owner: "{name}"
+connected_sources: [vault, linear]
 ---
 
-## Available sources
-- vault: 1247 notes, 43 daily notes this month
+## Connected sources
+- vault: 1247 notes, 43 daily notes this month (path: ~/Brains/brain/)
 - linear: 3 projects, 28 open issues
-- calendar: 6 meetings today
-- health: available (HRV trending ↓ this week)
-- email: 12 threads with pending actions
-- git: active, 5 commits today
+- calendar: not connected
+- git: active, 5 commits today (from lot_root)
 
 ## Notable signals
 - Linear top priority: "Lab 05 prep" (due Friday)
-- HRV dropped 15% this week
-- 3 calendar meetings overlap with stated deep work time
-- Email: 2 threads marked urgent, unanswered >48h
+- Daily notes for recent days are blank templates
 ```
 
-If a source errors or is unavailable, skip it silently. Record `unavailable` in scan.md. Never ask the user to configure sources during onboarding — that's a later concern.
+If a connected source errors during scan, note the error silently in scan.md. Never block on a failed source.
 
-After scanning, print a brief summary of what was found. Be explicit about WHERE each piece of data came from — the user should understand what was scanned and be able to verify.
+After scanning, print a brief summary. Be explicit about WHERE each piece of data came from.
 
 ```
 lot · scan complete
 ───────────────────────────────────────
-I checked these sources in your environment:
+Connected sources:
 
-  ◆ Vault: {count} notes (from .obsidian/ in current directory)
-  ◆ Git: {count} recent commits (from git log)
-  ◆ Calendar: {count} events today (from icalBuddy)
-  ◆ Linear: {count} open issues (from Linear CLI)
-  ◆ Sessions: {count} Claude Code sessions this week (from session history)
-  ◇ Health: not available
-  ◇ Email: not configured
+  ◆ Vault: {count} notes (from {vault_path})
+  ◆ Linear: {count} open issues
+  ◆ Git: {count} recent commits (from lot_root)
+  ◇ Calendar: not connected
 
 Notable things I found:
-  · {finding 1 with source label} (from: git)
-  · {finding 2 with source label} (from: Linear)
-  · {finding 3 with source label} (from: vault daily notes)
+  · {finding 1} (from: {source})
+  · {finding 2} (from: {source})
 
 Now let's talk about what matters to you.
 ```
 
-Use ◆ for available, ◇ for unavailable. Every finding must include "(from: {source})" so the user knows where it came from. If the user asks about a finding, explain which tool/command produced it.
+Use ◆ for connected and working, ◇ for not connected or errored. Every finding must include "(from: {source})".
 
 ### Phase 2 — Interview loop (the actual onboarding)
 
@@ -452,12 +485,18 @@ If scan found nothing (no sources available), skip AskUserQuestion and ask open-
 
 After every answer, check whether to continue:
 
-1. If coverage ≥ depth threshold → offer to stop: "I have enough to get started. Want to keep going or should I set things up?"
+1. If coverage ≥ depth threshold → use AskUserQuestion to offer a choice:
+   - Question: "I have enough to get started. But more answers = better check-ins and drift detection. What do you want to do?"
+   - Options:
+     1. **Keep going** — "I want to answer more questions now."
+     2. **Stop here** — "Set things up with what I've shared. I can continue later."
+   - If "Keep going": continue to the next unfilled field. Show how many questions remain: "{N} questions left for full coverage."
+   - If "Stop here": go to Phase 3.
 2. If `tone` = `neurodivergent` → add an explicit checkpoint every 2 questions: "Still good? Next question or stop here?"
 3. If user says "done", "enough", "stop", "that's it", "set it up" → go to Phase 3 immediately
 4. If all fields are filled → go to Phase 3
 
-Never push past the configured depth threshold without explicit user consent.
+The depth threshold is a **suggestion to pause**, not a hard stop. The user always decides.
 
 ### Phase 3 — Synthesis and setup
 
@@ -600,11 +639,19 @@ Team onboarding skips Q7-Q9 (episode/tension/direction) by default — those are
 
 ## Resumability
 
-If onboarding is interrupted (user closes terminal, session crashes, etc.):
+Onboarding can be resumed at any time — whether interrupted by a crash or intentionally stopped early.
 
 - Profile.md already has all fields filled so far (written after each answer)
-- On next `/lot` or `/lot onboard`, detect existing profile with `onboard_coverage < depth_threshold`
-- Ask: "We got to {coverage}% last time. Want to pick up where we left off, start over, or just use what we have?"
+- On next `/lot:lot-onboard`, detect existing profile with any `onboard_coverage < 1.0`
+- Use AskUserQuestion:
+  - Question: "You're at {coverage_pct}% ({filled}/{total} fields). What do you want to do?"
+  - Options:
+    1. **Continue** — "Pick up where I left off. {remaining} questions to go."
+    2. **Start fresh** — "Reset everything and start over."
+    3. **Use what I have** — "Keep current profile, don't ask more questions."
+  - If "Continue": skip questions for already-filled fields, continue from next unfilled. Do NOT re-run Phase 0 (config, path, etc.) — go straight to Phase 2.
+  - If "Start fresh": back up existing `lot-data/` to `lot-data.bak.{timestamp}/` and restart from Phase 0.
+  - If "Use what I have": go to Phase 3 (synthesis) with current data.
 - If resume: skip questions for already-filled fields, continue from next unfilled
 
 ## Runtime adaptation
