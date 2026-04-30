@@ -257,6 +257,11 @@ Read scan.md findings. Begin asking questions, one at a time. After each answer:
 5. **Check stop**: if coverage ≥ depth threshold OR user says "done" / "enough" / "stop" → go to Phase 3
 6. **Pick next question** — target the highest-value unfilled field
 
+#### When to use AskUserQuestion vs. free text
+
+- **AskUserQuestion**: when there is a closed list of options (Q1 mirror with scan findings, config settings, any yes/no/pick-one). Always include a free-form escape option ("Something else", "Other").
+- **Free text**: when the answer is personal and open-ended (Q2 blockers, Q3 anti-goals, Q5 friction, Q6 wins, Q7 episodes). These are descriptions, not selections.
+
 #### Question bank
 
 Questions are ordered by priority (highest-value fields first), but the system skips questions whose fields were already filled by scan data or prior answers.
@@ -268,15 +273,24 @@ Questions are ordered by priority (highest-value fields first), but the system s
 *Target fields:* `current_focus`
 *Prerequisite:* scan.md exists
 
-Construct this question from scan findings. Show 2-3 concrete things found, ask which matters most.
+Use AskUserQuestion. Build options from scan findings — each option is a concrete thing found in the user's environment. Always include a free-form "Something else" option.
 
-| Tone | Phrasing |
-|------|----------|
-| `direct` | "I found [X, Y, Z]. Which is most urgent right now? Or something else?" |
-| `coaching` | "Looking at your week, I'm seeing [X, Y, Z]. What feels most alive or most pressing?" |
-| `neurodivergent` | "Three things on your plate: [X, Y, Z]. Pick one. Or name a different one. (You can always change this later.)" |
+Example (with 3 scan findings):
 
-If scan found nothing: ask "What's the one thing that matters most to you right now?"
+Question (tone-adapted):
+- `direct`: "Which of these is most urgent right now?"
+- `coaching`: "Looking at your environment, I found a few things. What feels most alive?"
+- `neurodivergent`: "Pick the one that matters most. You can change this later."
+
+Options:
+1. "{scan finding 1}" (e.g., "Lot spec/plan work — 5 recent commits")
+2. "{scan finding 2}" (e.g., "Lab 05 — session logged Apr 28")
+3. "{scan finding 3}" (e.g., "3 days of blank daily notes")
+4. "Something else (I'll describe it)"
+
+If the user picks "Something else", ask a follow-up: "What's the one thing that matters most right now?"
+
+If scan found nothing (no sources available), skip AskUserQuestion and ask open-ended: "What's the one thing that matters most to you right now?"
 
 *On answer:* Write `current_focus` to profile.md. If concrete enough (has a noun and a verb), also create `lot-data/goals/{date}-{slug}.md` with the goal schema from the Lot design spec. If too vague, mark field as filled anyway — the granularity gate runs once at the end, not per-question.
 
