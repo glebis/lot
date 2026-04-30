@@ -1,0 +1,558 @@
+---
+name: lot-onboard
+description: Coverage-driven onboarding for Lot. Scans existing data, interviews the user one question at a time, writes usable artifacts at every exit point. Configurable depth, tone, and framework. User can quit anytime and still get a working system.
+io_contract:
+  reads:
+    - "lot-data/config.md"
+    - "lot-data/profile.md"
+    - "lot-data/scan.md"
+  writes:
+    - "lot-data/config.md"
+    - "lot-data/profile.md"
+    - "lot-data/scan.md"
+    - "lot-data/shared/goals/*.md"
+    - "lot-data/sessions/{YYYYMMDD}-{HHMM}-onboard.md"
+  returns: "coverage score + list of artifacts created + next suggested action"
+modes: [interactive]
+tiers: [line, brief, full]
+---
+
+# lot-onboard
+
+Coverage-driven onboarding that produces usable artifacts at every exit point. The user can stop after any answer and still have a working Lot setup proportional to what they shared.
+
+## When to use
+
+- First time the user runs `/lot` (no `lot-data/` directory exists)
+- User says "lot onboard", "set me up", "start over"
+- After `lot config` when the user wants to re-run onboarding with different settings
+
+## Design principles
+
+1. **Show before ask** — scan first, present findings, let the user correct. People are better editors than authors.
+2. **One question per turn** — never batch questions. Every assistant turn ends with exactly one question.
+3. **Every answer writes a file** — even the first answer produces a usable goal file. Nothing is buffered.
+4. **Coverage, not script** — track schema fill rate, not a fixed sequence. Stop at the configured threshold.
+5. **Concrete over abstract** — if the user says something vague, ask one follow-up. Accept the second answer regardless.
+6. **Framework is scaffolding** — the coaching framework informs your question choice. The user never sees framework names unless they ask.
+7. **Tone shapes delivery** — same question, different phrasing per tone setting.
+
+## Prerequisites
+
+- `lot-data/config.md` must exist (created by `lot config`, or auto-created with defaults on first `/lot` run)
+- Read config fields: `depth`, `tone`, `framework`, `channel`
+
+If `config.md` is missing, run inline config first (see §Quick config).
+
+## Coverage model
+
+### Profile fields
+
+Each answer fills one or more fields in `lot-data/profile.md`. Coverage = filled fields / total fields.
+
+| Field | Type | What it captures | Filled by |
+|-------|------|-----------------|-----------|
+| `current_focus` | str | The one thing that matters most right now | Q1 (mirror) |
+| `blocker` | str | What's actually in the way | Q2 (constraint) |
+| `anti_goals` | list[str] | What to stop doing | Q3 (anti-goal) |
+| `energy_peak` | str | Time of day with most clarity | Q4 (energy) |
+| `energy_crash` | str | Time of day energy drops | Q4 (energy) |
+| `friction_patterns` | list[str] | What wastes time / drains energy | Q5 (friction) |
+| `energy_sources` | list[str] | What feels good / generates energy | Q6 (win) |
+| `episode` | str | Concrete success story related to focus | Q7 (episode) |
+| `tension` | str | What pulls away from the focus | Q8 (tension) |
+| `direction` | str | Behavioral target for this week | Q9 (direction) |
+| `rhythm_morning` | str (HH:MM or skip) | Morning check-in time | Q4 or config |
+| `rhythm_evening` | str (HH:MM or skip) | Evening reflection time | Q4 or config |
+| `rhythm_weekly` | str (day or skip) | Weekly review day | config |
+
+Total trackable fields: 13. Some fields (like `energy_peak` + `energy_crash`) fill from one answer.
+
+### Depth thresholds
+
+| Depth | Coverage target | Typical questions | Typical time |
+|-------|----------------|-------------------|-------------|
+| `quick` | 0.30 (4+ fields) | 2-3 | ~2 min |
+| `standard` | 0.55 (7+ fields) | 4-6 | ~5 min |
+| `deep` | 0.85 (11+ fields) | 7-9 | ~15 min |
+| `no-limit` | 1.00 | all | until done |
+
+### What unlocks at each coverage level
+
+| Coverage | Lot capabilities unlocked |
+|----------|--------------------------|
+| ≥0.15 (2 fields) | Basic `/lot` status, one goal to track |
+| ≥0.30 (4 fields) | Morning check-in with focus + blocker |
+| ≥0.55 (7 fields) | Calibrated check-in timing, friction-aware drift detection |
+| ≥0.85 (11 fields) | Full drift detection, energy-matched task suggestions, behavioral direction tracking |
+| 1.00 | All neurodivergent modules, style learning baseline |
+
+## What you do
+
+### Phase 0 — Silent scan
+
+Before asking anything, scan available data sources. Do NOT ask permission — just check what's accessible. This should take <10 seconds.
+
+| Source | How to check | What to extract |
+|--------|-------------|----------------|
+| Obsidian vault | Check for `.obsidian/` in common locations | Note count, folder structure, recent daily notes |
+| Linear | Run `linear` CLI if available | Active projects, open issues, top priorities |
+| Calendar | Check `icalBuddy` or calendar-sync | Today's events, meeting density this week |
+| Health MCP | Check availability | HRV trend, sleep last night, recent activity |
+| Email | Check `gws` availability | Unread count, threads with pending actions |
+| Git | Check current repo status | Recent commits, branch activity |
+
+Write findings to `lot-data/scan.md`:
+
+```yaml
+---
+id: scan
+type: scan
+scanned_at: 2026-04-30T14:00:00Z
+owner: ""
+---
+
+## Available sources
+- vault: 1247 notes, 43 daily notes this month
+- linear: 3 projects, 28 open issues
+- calendar: 6 meetings today
+- health: available (HRV trending ↓ this week)
+- email: 12 threads with pending actions
+- git: active, 5 commits today
+
+## Notable signals
+- Linear top priority: "Lab 05 prep" (due Friday)
+- HRV dropped 15% this week
+- 3 calendar meetings overlap with stated deep work time
+- Email: 2 threads marked urgent, unanswered >48h
+```
+
+If a source errors or is unavailable, skip it silently. Record `unavailable` in scan.md. Never ask the user to configure sources during onboarding — that's a later concern.
+
+### Phase 1 — Quick config (if no config.md)
+
+If `lot-data/config.md` doesn't exist, run a 3-question inline config before the interview. Present defaults — user can press enter to accept.
+
+```
+No config found. Quick setup (change anytime with /lot config):
+
+Tone?      [direct] / coaching / neurodivergent
+Depth?     quick / [standard] / deep / no-limit
+Channel?   [terminal] / telegram / both
+```
+
+Write `lot-data/config.md`:
+
+```yaml
+---
+id: config
+type: config
+tone: direct
+depth: standard
+framework: act
+channel: terminal
+rhythm_morning: null
+rhythm_evening: null
+rhythm_weekly: null
+schema_version: 1
+created: '[[20260430]]'
+updated: '[[20260430]]'
+---
+```
+
+Framework defaults to `act`. Users who want to change it use `/lot config`.
+
+### Phase 2 — Interview loop
+
+Read scan.md findings. Begin asking questions, one at a time. After each answer:
+
+1. **Extract profile fields** from the answer
+2. **Write/update profile.md** immediately
+3. **Write any artifact files** the answer unlocks (goal file, etc.)
+4. **Compute coverage** = filled fields / 13
+5. **Check stop**: if coverage ≥ depth threshold OR user says "done" / "enough" / "stop" → go to Phase 3
+6. **Pick next question** — target the highest-value unfilled field
+
+#### Question bank
+
+Questions are ordered by priority (highest-value fields first), but the system skips questions whose fields were already filled by scan data or prior answers.
+
+---
+
+**Q1: The mirror question**
+
+*Target fields:* `current_focus`
+*Prerequisite:* scan.md exists
+
+Construct this question from scan findings. Show 2-3 concrete things found, ask which matters most.
+
+| Tone | Phrasing |
+|------|----------|
+| `direct` | "I found [X, Y, Z]. Which is most urgent right now? Or something else?" |
+| `coaching` | "Looking at your week, I'm seeing [X, Y, Z]. What feels most alive or most pressing?" |
+| `neurodivergent` | "Three things on your plate: [X, Y, Z]. Pick one. Or name a different one. (You can always change this later.)" |
+
+If scan found nothing: ask "What's the one thing that matters most to you right now?"
+
+*On answer:* Write `current_focus` to profile.md. If concrete enough (has a noun and a verb), also create `lot-data/goals/{date}-{slug}.md` with the goal schema from the Lot design spec. If too vague, mark field as filled anyway — the granularity gate runs once at the end, not per-question.
+
+*Artifacts produced:* profile.md (created/updated), optionally one goal file.
+
+---
+
+**Q2: The constraint question**
+
+*Target fields:* `blocker`
+
+| Tone | Phrasing |
+|------|----------|
+| `direct` | "What's in the way of that?" |
+| `coaching` | "What's the real challenge here for you?" |
+| `neurodivergent` | "What's blocking you? One thing." |
+
+*On answer:* Write `blocker` to profile.md. Update goal file with `blockers` field if a goal was created.
+
+*Artifacts produced:* profile.md updated, goal file updated.
+
+---
+
+**Q3: The anti-goal question**
+
+*Target fields:* `anti_goals`
+
+| Tone | Phrasing |
+|------|----------|
+| `direct` | "What would you like to stop doing this week?" |
+| `coaching` | "If you could take one thing off your plate entirely, what would it be?" |
+| `neurodivergent` | "Name one thing you want to NOT do this week." |
+
+*On answer:* Write `anti_goals` list to profile.md. This feeds drift detection — "you said you'd stop X, but your calendar shows 6 hours of it."
+
+*Artifacts produced:* profile.md updated.
+
+---
+
+**Q4: The energy question**
+
+*Target fields:* `energy_peak`, `energy_crash`, `rhythm_morning` (inferred)
+
+| Tone | Phrasing |
+|------|----------|
+| `direct` | "When in your day do you have the most clarity? And when do you crash?" |
+| `coaching` | "Think about yesterday — when did you feel sharpest? And when did the wheels come off?" |
+| `neurodivergent` | "Best time of day for hard thinking? Worst time? (Rough is fine.)" |
+
+*On answer:* Write `energy_peak` and `energy_crash` to profile.md. Infer `rhythm_morning` — set check-in 30 min before energy peak if not already configured. Infer `rhythm_evening` — set reflection 1h before typical bedtime, or at energy crash if evening.
+
+*Artifacts produced:* profile.md updated, config.md rhythm fields updated if null.
+
+---
+
+**Q5: The friction question**
+
+*Target fields:* `friction_patterns`
+
+| Tone | Phrasing |
+|------|----------|
+| `direct` | "Last week — what moment made you think 'this is a waste of my time'?" |
+| `coaching` | "What drained your energy this week? Not what was hard — what felt pointless?" |
+| `neurodivergent` | "What's the most annoying thing you had to do recently?" |
+
+*On answer:* Write `friction_patterns` list to profile.md. This shapes which Lot features to suggest next — if friction is "meetings," suggest lot-triage; if "inbox," suggest lot-import; if "context switching," suggest lot-context-load.
+
+*Artifacts produced:* profile.md updated.
+
+---
+
+**Q6: The win question**
+
+*Target fields:* `energy_sources`
+
+| Tone | Phrasing |
+|------|----------|
+| `direct` | "What felt genuinely good recently?" |
+| `coaching` | "When did you last feel like you were doing exactly the right thing?" |
+| `neurodivergent` | "Last time you were in flow — what were you doing?" |
+
+*On answer:* Write `energy_sources` list to profile.md. Used by neurodivergent modules (lot-stim matches tasks to energy sources) and by check-ins (morning intention pulls from energy sources, not just goals).
+
+*Artifacts produced:* profile.md updated.
+
+---
+
+**Q7: The episode question** (deep only)
+
+*Target fields:* `episode`
+*Framework routing:*
+- `act` → peak-moment: "Tell me about a specific moment when [their focus] went really well."
+- `grow` → Reality: "Describe concretely — what does it look like when this is working?"
+- `coaching-habit` → Focus: "Can you give me a specific example from the last month?"
+
+| Tone | Phrasing (ACT default) |
+|------|----------------------|
+| `direct` | "Give me a specific moment when [focus] went well. What happened?" |
+| `coaching` | "I'd like to hear about a time when [focus] was really clicking. Walk me through it." |
+| `neurodivergent` | "One good moment with [focus]. What happened? Short version is fine." |
+
+*On answer:* Write `episode` to profile.md. This is the richest data point — it reveals what success actually looks like, which is often different from the stated goal.
+
+*Artifacts produced:* profile.md updated.
+
+---
+
+**Q8: The tension question** (deep only)
+
+*Target fields:* `tension`
+*Framework routing:*
+- `act` → frustration-reveal: "What pulls you away from that?"
+- `grow` → Options: "What competes with this for your attention?"
+- `coaching-habit` → Strategic: "If you're saying yes to this, what are you saying no to?"
+
+| Tone | Phrasing (ACT default) |
+|------|----------------------|
+| `direct` | "What pulls you away from that?" |
+| `coaching` | "What competes with [focus] for your time and attention?" |
+| `neurodivergent` | "What's the thing that keeps pulling you off track?" |
+
+*On answer:* Write `tension` to profile.md. This is the key input for drift detection — "you identified X as your tension, and this week X consumed 40% of your time."
+
+*Artifacts produced:* profile.md updated.
+
+---
+
+**Q9: The direction question** (deep only)
+
+*Target fields:* `direction`
+*Framework routing:*
+- `act` → direction-not-goal: translate into behavior, not outcome
+- `grow` → Will: "What will you do? When?"
+- `coaching-habit` → Foundation: "What do you want?"
+
+| Tone | Phrasing (ACT default) |
+|------|----------------------|
+| `direct` | "If this week goes well — not perfectly, just well — what's different by Friday?" |
+| `coaching` | "Let's make this concrete. Not a goal to check off — a direction. What behavior would you keep moving toward this week?" |
+| `neurodivergent` | "One thing you'll do differently this week. Not a big goal — just a direction." |
+
+*Granularity gate:* Before saving, check: is this a direction (ongoing behavior) or a goal (checkable outcome)? If it's a goal ("finish the proposal"), ask one follow-up: "And what does moving toward that look like day-to-day?" Accept the second answer regardless.
+
+*On answer:* Write `direction` to profile.md. Update goal file with `direction` field. This becomes the primary check-in anchor: "Are you still moving toward [direction]?"
+
+*Artifacts produced:* profile.md updated, goal file updated.
+
+---
+
+#### Continue/stop checkpoints
+
+After every answer, check whether to continue:
+
+1. If coverage ≥ depth threshold → offer to stop: "I have enough to get started. Want to keep going or should I set things up?"
+2. If `tone` = `neurodivergent` → add an explicit checkpoint every 2 questions: "Still good? Next question or stop here?"
+3. If user says "done", "enough", "stop", "that's it", "set it up" → go to Phase 3 immediately
+4. If all fields are filled → go to Phase 3
+
+Never push past the configured depth threshold without explicit user consent.
+
+### Phase 3 — Synthesis and setup
+
+When the interview ends (by coverage threshold, user request, or field completion):
+
+#### 1. Granularity gate (one pass)
+
+Score the profile on 3 dimensions, 0-2 each:
+
+| Dimension | 0 (weak) | 1 (ok) | 2 (strong) |
+|-----------|----------|--------|------------|
+| **Focus specificity** | "be better" / abstract noun | a domain ("revenue", "health") | a concrete target with evidence |
+| **Blocker concreteness** | "I don't know" / none | a category ("time", "motivation") | a specific pattern with an episode |
+| **Direction actionability** | a checkable goal | a vague behavior | a specific daily/weekly behavior |
+
+If any dimension = 0 AND the depth setting allows more questions, ask ONE targeted follow-up. Accept the answer regardless. Never ask two follow-ups for the same dimension.
+
+If the depth setting doesn't allow more questions (user chose `quick`), skip the gate entirely — save what you have.
+
+#### 2. Write final artifacts
+
+Ensure these files exist and are consistent:
+
+- `lot-data/profile.md` — all collected fields, unfilled fields as `null`
+- `lot-data/goals/{date}-{slug}.md` — at least one goal if `current_focus` was captured
+- `lot-data/config.md` — rhythm fields updated from energy answers if still null
+- `lot-data/sessions/{YYYYMMDD}-{HHMM}-onboard.md` — full transcript of the interview
+
+Profile frontmatter:
+
+```yaml
+---
+id: profile
+type: profile
+owner: "{name}"
+current_focus: "Ship Lot plugin"
+blocker: "Keep designing instead of building"
+anti_goals: ["checking email before noon"]
+energy_peak: "09:00-12:00"
+energy_crash: "15:00-16:00"
+friction_patterns: ["context switching between projects"]
+energy_sources: ["deep coding sessions", "coaching calls"]
+episode: "Last Tuesday shipped the groundwork skill in one focused morning"
+tension: "New ideas pull me away from finishing current work"
+direction: "Spend first 2 hours each day on the current #1 before opening anything else"
+rhythm_morning: "08:30"
+rhythm_evening: "20:00"
+rhythm_weekly: "fri"
+onboard_coverage: 0.85
+onboard_depth: deep
+schema_version: 1
+visibility: private
+created: '[[20260430]]'
+updated: '[[20260430]]'
+---
+
+## Notes
+
+Free-form notes from the onboarding session.
+```
+
+Session log frontmatter:
+
+```yaml
+---
+session_type: onboard
+coverage_achieved: 0.85
+depth_setting: deep
+tone: direct
+framework: act
+fields_filled: [current_focus, blocker, anti_goals, energy_peak, energy_crash, friction_patterns, energy_sources, episode, tension, direction, rhythm_morning]
+fields_missing: [rhythm_evening, rhythm_weekly]
+questions_asked: 9
+owner: gleb
+started_at: 2026-04-30T14:00:00Z
+ended_at: 2026-04-30T14:12:00Z
+---
+```
+
+Body: full Q&A transcript, verbatim. Do not paraphrase the user's words.
+
+#### 3. Summary and next steps
+
+Print a compact summary:
+
+```
+lot · onboard complete · {date}
+───────────────────────────────────────
+coverage: {score} ({filled}/{total} fields)
+artifacts: profile, {n} goals, config
+depth: {setting} · tone: {setting}
+
+unlocked:
+  ◆ daily check-in (calibrated to {energy_peak})
+  ◆ drift detection (watching: {blocker}, {tension})
+  ◆ goal tracking ({goal_count} goals)
+  ◇ team features (run /lot onboard with a teammate)
+
+→ try: /lot checkin
+→ or:  /lot config (change settings anytime)
+```
+
+Use ◆ for unlocked features, ◇ for not-yet-unlocked.
+
+#### 4. Offer rhythm setup
+
+If config has rhythm fields filled (from energy answers or direct config), offer to register scheduled check-ins:
+
+"Want me to set up a morning check-in at {rhythm_morning}? (You can always change this with /lot config.)"
+
+If yes, register via the runtime's scheduling mechanism (Claude Code `schedule`, Hermes cron).
+
+## Quick config reference
+
+`lot config` is a separate command that can be run anytime. It manages `lot-data/config.md`. Fields:
+
+| Field | Options | Default | What it controls |
+|-------|---------|---------|-----------------|
+| `tone` | `direct`, `coaching`, `neurodivergent` | `direct` | How questions are phrased |
+| `depth` | `quick`, `standard`, `deep`, `no-limit` | `standard` | When onboarding stops |
+| `framework` | `act`, `grow`, `coaching-habit`, `auto` | `act` | Which questioning toolkit informs deep questions |
+| `channel` | `terminal`, `telegram`, `both` | `terminal` | Where check-ins happen |
+| `rhythm_morning` | HH:MM or `skip` | null | Morning check-in time |
+| `rhythm_evening` | HH:MM or `skip` | null | Evening reflection time |
+| `rhythm_weekly` | day name or `skip` | null | Weekly review day |
+
+`auto` framework: system picks based on context — ACT for first sessions, GROW when user has a specific decision, Coaching Habit for ongoing check-ins.
+
+## Team onboarding
+
+When a second person runs `/lot onboard` in a shared Lot instance:
+
+1. Read existing `lot-data/team.md` if present
+2. Run the same interview, but Q1 (mirror) includes team context: "The team is working on [X]. Where do you fit, or is your focus somewhere else?"
+3. Write their profile to `lot-data/profile.md` (same path as solo — one active profile per machine). If the first user's profile already exists, back it up to `lot-data/profiles/{owner}.md` before overwriting. Each person runs Lot on their own machine, so `profile.md` is always the active user.
+4. Update `lot-data/team.md` with the new member
+5. Offer to set shared goals or link to existing ones
+
+Team onboarding skips Q7-Q9 (episode/tension/direction) by default — those are personal. The team member can run `/lot session` later for depth.
+
+## Resumability
+
+If onboarding is interrupted (user closes terminal, session crashes, etc.):
+
+- Profile.md already has all fields filled so far (written after each answer)
+- On next `/lot` or `/lot onboard`, detect existing profile with `onboard_coverage < depth_threshold`
+- Ask: "We got to {coverage}% last time. Want to pick up where we left off, start over, or just use what we have?"
+- If resume: skip questions for already-filled fields, continue from next unfilled
+
+## Runtime adaptation
+
+| Runtime | Structured questions | File I/O | Scheduling |
+|---------|---------------------|----------|-----------|
+| `claude-code` | AskUserQuestion for bounded choices | Direct | Claude Code `schedule` |
+| `hermes` | Numbered lists, accept loose matches | Direct | Hermes cron |
+| `telegram` | Numbered lists via telegram skill | Via relay | Scheduled routines |
+| `other` | Plain text, numbered lists | Emit inline if unavailable | Manual |
+
+## Anti-patterns
+
+- Never ask more than one question per turn
+- Never present more than 5 options in a list
+- Never show framework names unless the user asks ("I'm using ACT" — no; just ask the ACT-informed question)
+- Never ask the user things findable via scan (don't ask "do you use Linear?" — check)
+- Never block on a missing source — scan failures are silent
+- Never push past depth threshold without consent
+- Never run granularity gate on `quick` depth — save what you have, imperfect is fine
+- Never buffer answers — write after each one
+
+## Failure modes
+
+- `lot-data/` doesn't exist → create it, proceed
+- No scan results (all sources unavailable) → skip scan, ask Q1 without mirror data ("What matters most to you right now?")
+- Config missing AND user wants to skip config → use all defaults, proceed
+- User answers with one word → accept it, fill the field, move on. Don't interrogate.
+- User contradicts an earlier answer → update the field, don't comment on the contradiction unless asked
+- Profile.md already exists with high coverage → ask "Your profile looks complete. Want to update something specific, or start fresh?"
+
+## CLI integration
+
+For batch/headless onboarding (CI, team provisioning, demo), use `/agent-cli` patterns (`--json` flag, NDJSON envelope, `die()` for errors):
+
+```bash
+lot onboard --headless --json <<'EOF'
+{
+  "owner": "yulia",
+  "current_focus": "Team OKR tracking",
+  "depth": "quick",
+  "tone": "direct"
+}
+EOF
+```
+
+NDJSON events:
+
+```jsonl
+{"event": "ready", "ts": "..."}
+{"event": "scan_complete", "ts": "...", "sources": {"vault": 1247, "linear": 28, "calendar": 6}}
+{"event": "field_filled", "ts": "...", "field": "current_focus", "value": "Team OKR tracking", "coverage": 0.15}
+{"event": "artifact_created", "ts": "...", "type": "goal", "path": "lot-data/goals/20260430-okr-team-okr-tracking.md"}
+{"event": "summary", "ts": "...", "coverage": 0.30, "fields_filled": 4, "fields_total": 13, "artifacts": ["profile", "goal"]}
+```
+
+Fills profile fields from JSON, skips questions for provided fields, runs remaining questions interactively if coverage < threshold (unless `--headless` suppresses prompts). Errors use `die()`.
