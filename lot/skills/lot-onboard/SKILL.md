@@ -52,6 +52,7 @@ Each answer fills one or more fields in `lot-data/profile.md`. Coverage = filled
 
 | Field | Type | What it captures | Filled by |
 |-------|------|-----------------|-----------|
+| `language` | str | User's preferred language | Welcome step 2 |
 | `current_focus` | str | The one thing that matters most right now | Q1 (mirror) |
 | `blocker` | str | What's actually in the way | Q2 (constraint) |
 | `anti_goals` | list[str] | What to stop doing | Q3 (anti-goal) |
@@ -89,9 +90,112 @@ Total trackable fields: 13. Some fields (like `energy_peak` + `energy_crash`) fi
 
 ## What you do
 
-### Phase 0 — Silent scan
+### Phase 0 — Welcome and setup
 
-Before asking anything, scan available data sources. Do NOT ask permission — just check what's accessible. This should take <10 seconds.
+This phase is interactive. Do NOT scan or write files until the user has been welcomed and has made their choices.
+
+#### Step 1: Welcome
+
+Print this welcome message:
+
+```
+lot
+───────────────────────────────────────
+
+Welcome. Lot is a personal operating system — it helps you
+track what matters, notice when you drift, and stay aligned
+with your goals.
+
+Here's what happens next:
+  1. A few quick setup questions (1-2 minutes)
+  2. I'll scan your available data sources
+  3. A short interview about what matters to you right now
+  
+You can stop at any point. Every answer you give creates
+something usable — there's no wasted setup.
+```
+
+#### Step 2: Language
+
+Use AskUserQuestion:
+
+**Question:** "What language should Lot use for questions and outputs?"
+
+**Options:**
+1. English
+2. Russian (Русский)
+3. Other (specify)
+
+Store the choice in profile as `language`. All subsequent questions and all generated file content should be in the chosen language. Skill-internal field names and frontmatter keys stay in English.
+
+#### Step 3: Name
+
+Ask: "What name should I use for you?"
+
+This becomes `owner` in all files. One word or short name is fine.
+
+#### Step 4: Vault path
+
+Use AskUserQuestion:
+
+**Question:** "Where should Lot store your data? This is a folder where your goals, check-ins, and notes will live."
+
+**Options:**
+1. Here — `{current_working_directory}/lot-data/` (detected: this is an Obsidian vault / this is a git repo / etc.)
+2. Home — `~/lot-data/`
+3. Custom path (I'll specify)
+
+Explain briefly: "Lot creates Markdown files you can read in any editor. If you use Obsidian, storing inside your vault means you can query Lot data with Dataview."
+
+If the user picks option 3, ask for the path. Expand `~` to `$HOME`. Verify the parent directory exists.
+
+Create the `lot-data/` directory at the chosen path with subdirectories: `shared/goals/`, `shared/checkins/`, `private/`, `inbox/`, `inbox/processed/`, `inbox/eval/`, `sessions/`.
+
+#### Step 5: Config (tone, depth, channel)
+
+Use AskUserQuestion for each setting. Ask one at a time.
+
+**Tone:**
+
+Question: "How should Lot talk to you?"
+
+Options (with descriptions):
+1. **Direct** — Short, no framing. Just the question. Fast.
+2. **Coaching** — Warmer, reflective. References what you've said before.
+3. **Neurodivergent** — Shortest possible. One thing at a time. Explicit "keep going?" checkpoints.
+
+Default: Direct
+
+**Depth:**
+
+Question: "How deep should the onboarding interview go?"
+
+Options (with descriptions):
+1. **Quick** (~2 min) — One goal, basic profile. Enough to start check-ins.
+2. **Standard** (~5 min) — Goal + rhythm + friction patterns. Calibrated check-ins.
+3. **Deep** (~15 min) — Full profile with episodes, tensions, and behavioral direction.
+4. **No limit** — Keep going as long as you have energy.
+
+Default: Standard
+
+**Channel:**
+
+Question: "Where should Lot reach you for check-ins?"
+
+Options (with descriptions):
+1. **Terminal only** — Lot only runs when you type `/lot`. No proactive pings.
+2. **Telegram** — Lot sends check-in prompts at scheduled times via Telegram.
+3. **Both** — Telegram for scheduled pings, terminal for deeper sessions.
+
+Default: Terminal only
+
+Write `lot-data/config.md` with all chosen values. If the user accepted all defaults, write the defaults.
+
+### Phase 1 — Scan
+
+NOW scan available data sources silently. The user has been welcomed and has chosen their settings.
+
+Do NOT ask permission — just check what's accessible. This should take <10 seconds.
 
 | Source | How to check | What to extract |
 |--------|-------------|----------------|
@@ -109,7 +213,7 @@ Write findings to `lot-data/scan.md`:
 id: scan
 type: scan
 scanned_at: 2026-04-30T14:00:00Z
-owner: ""
+owner: "{name}"
 ---
 
 ## Available sources
@@ -129,40 +233,23 @@ owner: ""
 
 If a source errors or is unavailable, skip it silently. Record `unavailable` in scan.md. Never ask the user to configure sources during onboarding — that's a later concern.
 
-### Phase 1 — Quick config (if no config.md)
-
-If `lot-data/config.md` doesn't exist, run a 3-question inline config before the interview. Present defaults — user can press enter to accept.
+After scanning, print a brief summary of what was found:
 
 ```
-No config found. Quick setup (change anytime with /lot config):
+lot · scan complete
+───────────────────────────────────────
+  ◆ Vault: {count} notes
+  ◆ Calendar: {count} events today
+  ◆ Linear: {count} open issues
+  ◇ Health: not available
+  ◇ Email: not configured
 
-Tone?      [direct] / coaching / neurodivergent
-Depth?     quick / [standard] / deep / no-limit
-Channel?   [terminal] / telegram / both
+Now let's talk about what matters to you.
 ```
 
-Write `lot-data/config.md`:
+Use ◆ for available, ◇ for unavailable.
 
-```yaml
----
-id: config
-type: config
-tone: direct
-depth: standard
-framework: act
-channel: terminal
-rhythm_morning: null
-rhythm_evening: null
-rhythm_weekly: null
-schema_version: 1
-created: '[[20260430]]'
-updated: '[[20260430]]'
----
-```
-
-Framework defaults to `act`. Users who want to change it use `/lot config`.
-
-### Phase 2 — Interview loop
+### Phase 2 — Interview loop (the actual onboarding)
 
 Read scan.md findings. Begin asking questions, one at a time. After each answer:
 
