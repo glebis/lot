@@ -14,6 +14,18 @@ Warm notebook paper, graphite command blocks, stamp red accents, and lightweight
 
 The strongest identity direction: plumb line, calibration marks, drift rings, translucent paper overlays, scratches, and precise product language.
 
+### Icon
+
+![Return to Center icon](assets/lot-return-center-icon.png)
+
+Square no-text identity mark for GitHub avatar, plugin icon, or compact previews.
+
+### Advertising Banner
+
+![Return to Center advertising banner](assets/lot-return-center-ad.png)
+
+Large translucent signal-red headline treatment with a smaller Lot mark and plumb line.
+
 ## Soft Operating System
 
 ![Soft Operating System](assets/lot-soft-operating-system.png)

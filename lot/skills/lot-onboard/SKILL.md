@@ -60,7 +60,7 @@ Each answer fills one or more fields in `lot-data/profile.md`. Coverage = filled
 | `friction_patterns` | list[str] | What wastes time / drains energy | Q5 (friction) |
 | `energy_sources` | list[str] | What feels good / generates energy | Q6 (win) |
 | `episode` | str | Concrete success story related to focus | Q7 (episode) |
-| `tension` | str | What pulls away from the focus | Q8 (tension) |
+| `tension` | list[str] | What pulls away from the focus | Q8 (tension) |
 | `direction` | str | Behavioral target for this week | Q9 (direction) |
 | `rhythm_morning` | str (HH:MM or skip) | Morning check-in time | Q4 or config |
 | `rhythm_evening` | str (HH:MM or skip) | Evening reflection time | Q4 or config |
@@ -465,13 +465,18 @@ Suggested options (adapt based on context — use focus and friction answers to 
 - `grow` → Options: "What competes with this for your attention?"
 - `coaching-habit` → Strategic: "If you're saying yes to this, what are you saying no to?"
 
-| Tone | Phrasing (ACT default) |
-|------|----------------------|
-| `direct` | "What pulls you away from that?" |
-| `coaching` | "What competes with [focus] for your time and attention?" |
-| `neurodivergent` | "What's the thing that keeps pulling you off track?" |
+Use AskUserQuestion with **multiSelect: true**. Tone-adapted question:
+- `direct`: "What pulls you away from [focus]? Check all that apply."
+- `coaching`: "What competes with [focus] for your time and attention? Select all that fit."
+- `neurodivergent`: "Things that pull you off track. Check all that fit."
 
-*On answer:* Write `tension` to profile.md. This is the key input for drift detection — "you identified X as your tension, and this week X consumed 40% of your time."
+Suggested options (adapt based on context — use focus, blocker, and friction answers):
+1. "New ideas / shiny objects"
+2. "Other people's requests"
+3. "Perfectionism / over-polishing"
+4. "Low energy / avoidance"
+
+*On answer:* Write all selected items to `tension` list in profile.md. This is the key input for drift detection — "you identified X as your tension, and this week X consumed 40% of your time."
 
 *Artifacts produced:* profile.md updated.
 
